@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
+import type { Route } from './+types/ProductsHub';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { SearchBar } from '../components/SearchBar';
 import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { CATEGORIES, findPhoto, photoAlt, productsIn, searchProducts } from '../lib/catalog';
+import { useCatalog } from '../context/CatalogContext';
+import { createCatalog, findPhoto, photoAlt, type Catalog } from '../lib/catalog';
+import { pageMeta } from '../lib/meta';
 
 const CATEGORY_ICONS: Record<string, string> = {
   'storage-box': 'https://img.icons8.com/ios/50/box--v1.webp',
@@ -18,28 +20,37 @@ const CATEGORY_ICONS: Record<string, string> = {
   'others': 'https://img.icons8.com/ios/50/more.webp',
 };
 
+/** The address decides what is shown, so links, the back button and sharing all work. */
+const readAddress = (params: URLSearchParams, { categories }: Catalog) => ({
+  query: params.get('q')?.trim() ?? '',
+  category: categories.find(c => c.id === params.get('category'))
+    ?? categories.find(c => c.id === 'chairs')
+    ?? categories[0],
+});
+
+export const meta: Route.MetaFunction = ({ location, matches }) => {
+  const catalog = createCatalog(matches[0].loaderData);
+  const { query, category } = readAddress(new URLSearchParams(location.search), catalog);
+  if (query) {
+    return pageMeta({ title: `Search: ${query}`, description: `Bunny products matching "${query}".`, path: '/products', noindex: true });
+  }
+  return pageMeta({
+    title: `Plastic ${category.name} Philippines: Wholesale & Bulk`,
+    description: `Factory-direct plastic ${category.name.toLowerCase()} from Bunny, a Philippine manufacturer since 1996. See sizes and colors, and request a wholesale or bulk quote.`,
+    path: `/products?category=${category.id}`,
+  });
+};
+
 export default function ProductsHub() {
+  const catalog = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedColor, setSelectedColor] = useState('All Colors');
   const [isColorDropdownOpen, setIsColorDropdownOpen] = useState(false);
   const [sortBy, setSortBy] = useState<'A-Z' | 'Z-A'>('A-Z');
   const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
-  // The address decides what is shown, so links, the back button and sharing all work
-  const query = searchParams.get('q')?.trim() ?? '';
-  const category = CATEGORIES.find(c => c.id === searchParams.get('category'))
-    ?? CATEGORIES.find(c => c.id === 'chairs')
-    ?? CATEGORIES[0];
-
-  usePageMeta(query
-    ? { title: `Search: ${query}`, description: `Bunny products matching "${query}".`, noindex: true }
-    : {
-        title: `Plastic ${category.name} Philippines: Wholesale & Bulk`,
-        description: `Factory-direct plastic ${category.name.toLowerCase()} from Bunny, a Philippine manufacturer since 1996. See sizes and colors, and request a wholesale or bulk quote.`,
-        path: `/products?category=${category.id}`,
-      });
-
-  const listedProducts = query ? searchProducts(query) : productsIn(category.id);
+  const { query, category } = readAddress(searchParams, catalog);
+  const listedProducts = query ? catalog.searchProducts(query) : catalog.productsIn(category.id);
   const availableColors = ['All Colors', ...[...new Set(listedProducts.flatMap(p => p.colors))].sort()];
   // The chosen color may not exist in a newly opened category or search
   const activeColor = availableColors.includes(selectedColor) ? selectedColor : 'All Colors';
@@ -80,7 +91,7 @@ export default function ProductsHub() {
       <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none sticky top-20 z-40 bg-white/95 backdrop-blur-md">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-start md:justify-center gap-6 md:gap-12 overflow-x-auto scrollbar-none pb-2 px-2">
-            {CATEGORIES.map((cat) => {
+            {catalog.categories.map((cat) => {
               const isActive = !query && category.id === cat.id;
               return (
                 <button
@@ -236,8 +247,9 @@ export default function ProductsHub() {
                   <ProductPhoto 
                     loading="lazy"
                     src={displayImage} 
+                    sizes="(min-width: 1280px) 20vw, (min-width: 768px) 28vw, (min-width: 640px) 44vw, 88vw"
                     alt={photoAlt(product, displayImage)} 
-                    className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-sm" 
+                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-sm" 
                   />
                 </div>
                 <h3 className="text-xl md:text-2xl font-logo tracking-widest uppercase text-[#1A1A1A] group-hover:text-primary transition-colors mb-1 text-center">{product.name}</h3>

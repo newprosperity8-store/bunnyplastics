@@ -1,22 +1,100 @@
-import { PRODUCTS, type Product, type ProductSize } from '../data/products';
-import { ALL_CATEGORIES } from '../data/categories';
+export interface ProductSize {
+  /** Only set when buyers choose between sizes, e.g. "S". */
+  label?: string;
+  code?: string;
+  capacity?: string;
+  /** All measurements are in inches. Round products use diameter + height. */
+  length?: number;
+  width?: number;
+  diameter?: number;
+  height: number;
+}
 
-export type { Product, ProductSize };
+export interface ProductImage {
+  /** Photo name in Supabase storage. Turn it into an address with photoUrl(). */
+  src: string;
+  colors: string[];
+  size?: string;
+}
 
-/** Only published products. Pages should read from here, never from PRODUCTS. */
-export const CATALOG = PRODUCTS.filter((p) => p.published);
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  code: string | null;
+  bestsellerRank: number | null;
+  intro: string;
+  features: string[];
+  colors: string[];
+  sizes: ProductSize[];
+  /** Empty until the photo arrives; pages then show a placeholder. */
+  mainImage: string;
+  images: ProductImage[];
+}
 
-export const CATEGORIES = ALL_CATEGORIES.filter((c) => CATALOG.some((p) => p.category === c.id));
+export interface Category {
+  id: string;
+  name: string;
+  /** Extra words buyers search with, including Filipino terms. */
+  keywords: string[];
+}
 
-export const BESTSELLERS = CATALOG
-  .filter((p) => p.bestsellerRank !== undefined)
-  .sort((a, b) => a.bestsellerRank! - b.bestsellerRank!);
+export interface CatalogData {
+  products: Product[];
+  categories: Category[];
+}
 
-export const getProduct = (id: string | undefined) => CATALOG.find((p) => p.id === id);
+const words = (text: string) => text.toLowerCase().split(/[^a-z0-9.]+/).filter(Boolean);
 
-export const productsIn = (category: string) => CATALOG.filter((p) => p.category === category);
+/** Lookups and search over the products loaded from Supabase. */
+export function createCatalog({ products, categories }: CatalogData) {
+  const index = new Map(products.map((p) => {
+    const category = categories.find((c) => c.id === p.category);
+    return [p.id, {
+      code: words([p.code, ...p.sizes.map((s) => s.code)].filter(Boolean).join(' ')),
+      name: words(p.name),
+      other: words([category?.name, ...(category?.keywords ?? [])].join(' ')),
+    }];
+  }));
 
-export const categoryName = (id: string) => ALL_CATEGORIES.find((c) => c.id === id)?.name ?? id;
+  return {
+    products,
+    /** Only categories that have products. */
+    categories: categories.filter((c) => products.some((p) => p.category === c.id)),
+    bestsellers: products
+      .filter((p) => p.bestsellerRank !== null)
+      .sort((a, b) => a.bestsellerRank! - b.bestsellerRank!),
+
+    getProduct: (id: string | undefined) => products.find((p) => p.id === id),
+    productsIn: (category: string) => products.filter((p) => p.category === category),
+    categoryName: (id: string) => categories.find((c) => c.id === id)?.name ?? id,
+
+    /** Every typed word must start a word in the product code, name or category. */
+    searchProducts(query: string): Product[] {
+      const terms = words(query);
+      if (terms.length === 0) return [];
+
+      return products
+        .map((product) => {
+          const entry = index.get(product.id)!;
+          let score = 0;
+          for (const term of terms) {
+            const starts = (word: string) => word.startsWith(term);
+            if (entry.code.some(starts)) score += 3;
+            else if (entry.name.some(starts)) score += 2;
+            else if (entry.other.some(starts)) score += 1;
+            else return null;
+          }
+          return { product, score };
+        })
+        .filter((hit) => hit !== null)
+        .sort((a, b) => b.score - a.score)
+        .map((hit) => hit.product);
+    },
+  };
+}
+
+export type Catalog = ReturnType<typeof createCatalog>;
 
 /** "L13 x W15 x H30.5 in", or "Diameter 37 x H28 in" for round products. */
 export function formatDimensions(size: ProductSize): string {
@@ -37,37 +115,3 @@ export const photoAlt = (product: Product, src?: string) => {
   const brand = product.name.includes('Bunny') ? '' : 'Bunny ';
   return `${brand}${product.name}${product.code ? ` ${product.code}` : ''}${colors.length ? ` in ${colors.join(' and ')}` : ''}`;
 };
-
-const words = (text: string) => text.toLowerCase().split(/[^a-z0-9.]+/).filter(Boolean);
-
-const INDEX = new Map(CATALOG.map((p) => {
-  const category = ALL_CATEGORIES.find((c) => c.id === p.category);
-  return [p.id, {
-    code: words([p.code, ...p.sizes.map((s) => s.code)].filter(Boolean).join(' ')),
-    name: words(p.name),
-    other: words([category?.name, ...(category?.keywords ?? [])].join(' ')),
-  }];
-}));
-
-/** Every typed word must start a word in the product code, name or category. */
-export function searchProducts(query: string): Product[] {
-  const terms = words(query);
-  if (terms.length === 0) return [];
-
-  return CATALOG
-    .map((product) => {
-      const entry = INDEX.get(product.id)!;
-      let score = 0;
-      for (const term of terms) {
-        const starts = (word: string) => word.startsWith(term);
-        if (entry.code.some(starts)) score += 3;
-        else if (entry.name.some(starts)) score += 2;
-        else if (entry.other.some(starts)) score += 1;
-        else return null;
-      }
-      return { product, score };
-    })
-    .filter((hit) => hit !== null)
-    .sort((a, b) => b.score - a.score)
-    .map((hit) => hit.product);
-}

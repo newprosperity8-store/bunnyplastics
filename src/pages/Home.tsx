@@ -1,52 +1,56 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronRight, Quote, ArrowLeft, ArrowRight, ClipboardList, Store } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ProductCard } from '../components/ProductCard';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { RequestQuoteButton } from '../components/RequestQuoteButton';
 import { SearchBar } from '../components/SearchBar';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { BESTSELLERS, CATEGORIES as ALL_CATEGORIES, categoryName, findPhoto, photoAlt, productsIn } from '../lib/catalog';
+import { useCatalog } from '../context/CatalogContext';
+import { findPhoto, photoAlt } from '../lib/catalog';
+import { pageMeta } from '../lib/meta';
+import { photoUrl } from '../lib/photos';
 
 const CHAIR_VARIANTS = [
-  { name: 'Black', src: '/images/Chairs/Chairs/Rattan Chair 890/890 black.webp' },
-  { name: 'Brown', src: '/images/Chairs/Chairs/Rattan Chair 890/890 brown.webp' },
-  { name: 'Red', src: '/images/Chairs/Chairs/Rattan Chair 890/890 red.webp' }
+  { name: 'Black', src: 'chairs-rattan-chair-890/890-black' },
+  { name: 'Brown', src: 'chairs-rattan-chair-890/890-brown' },
+  { name: 'Red', src: 'chairs-rattan-chair-890/890-red' }
 ];
 
 const MEGA_BUNNY_VARIANTS = [
-  { name: 'Brown', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Brown.webp' },
-  { name: 'Blue', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Blue.webp' },
-  { name: 'Green', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA green.webp' },
-  { name: 'Mocha', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Pink.webp' }
+  { name: 'Brown', src: 'drawers-mega-bunny-3l/mega-brown' },
+  { name: 'Blue', src: 'drawers-mega-bunny-3l/mega-blue' },
+  { name: 'Green', src: 'drawers-mega-bunny-3l/mega-green' },
+  { name: 'Mocha', src: 'drawers-mega-bunny-3l/mega-pink' }
 ];
 
 const CATEGORY_PHOTOS: Record<string, string> = {
-  chairs: '/images/Chairs/Chairs/Rattan Chair 890/890 brown.webp',
-  tables: '/images/Tables/Tables/8824/8824 beige.webp',
+  chairs: 'chairs-rattan-chair-890/890-brown',
+  tables: 'tables-8824/8824-beige',
 };
 
 const CATEGORY_ORDER = ['dish-cabinets', 'drawers', 'storage-box', 'chairs', 'tables', 'basins', 'others'];
 
-const CATEGORIES = [...ALL_CATEGORIES]
-  .sort((a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id))
-  .map(({ id, name }) => ({ id, name, src: CATEGORY_PHOTOS[id] ?? productsIn(id)[0].mainImage }));
-
 const FEATURED_DRAWERS = ['drawers-golden-bunny-8828', 'drawers-lucky-charm-5088'];
-const MORE_DRAWERS = productsIn('drawers')
-  .sort((a, b) => Number(FEATURED_DRAWERS.includes(b.id)) - Number(FEATURED_DRAWERS.includes(a.id)))
-  .slice(0, 4);
 
 const CHAIR_CARD_COLORS = ['Green', 'White', 'Beige', 'Orange'];
-const MORE_CHAIRS = productsIn('chairs')
-  .filter((p) => !p.id.includes('diamond-stool'))
-  .slice(0, 4);
+
+export const meta = () => pageMeta({
+  title: 'Plastic Furniture & Houseware Manufacturer, Philippines',
+  description: 'Making Filipino homes happy since 1996. Factory-direct plastic chairs, tables, drawers, cabinets and storage boxes for resellers and bulk buyers in the Philippines.',
+  path: '/',
+});
 
 export default function Home() {
-  usePageMeta({
-    title: 'Plastic Furniture & Houseware Manufacturer, Philippines',
-    description: 'Making Filipino homes happy since 1996. Factory-direct plastic chairs, tables, drawers, cabinets and storage boxes for resellers and bulk buyers in the Philippines.',
-  });
+  const { bestsellers, categories, categoryName, productsIn } = useCatalog();
+  const shownCategories = [...categories]
+    .sort((a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id))
+    .map(({ id, name }) => ({ id, name, src: CATEGORY_PHOTOS[id] ?? productsIn(id)[0].mainImage }));
+  const moreDrawers = productsIn('drawers')
+    .sort((a, b) => Number(FEATURED_DRAWERS.includes(b.id)) - Number(FEATURED_DRAWERS.includes(a.id)))
+    .slice(0, 4);
+  const moreChairs = productsIn('chairs')
+    .filter((p) => !p.id.includes('diamond-stool'))
+    .slice(0, 4);
 
   const [selectedVariant, setSelectedVariant] = useState(CHAIR_VARIANTS[0]);
   const [selectedMegaBunny, setSelectedMegaBunny] = useState(MEGA_BUNNY_VARIANTS[0]);
@@ -207,19 +211,19 @@ export default function Home() {
             <div 
               onScroll={(e) => {
                 const container = e.currentTarget;
-                const idx = Math.min(CATEGORIES.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.45))));
+                const idx = Math.min(shownCategories.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.45))));
                 setCatScrollIdx(idx);
               }}
               className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-3 sm:gap-4 md:gap-8 w-full md:flex-wrap md:justify-center pb-4 px-1 -mx-1"
             >
-              {CATEGORIES.map((cat, idx) => (
+              {shownCategories.map((cat, idx) => (
                 <Link 
                   to={`/products?category=${cat.id}`} 
                   key={idx} 
                   className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-6rem)/4)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
                   <div className="w-full h-32 sm:h-36 md:h-48 flex items-center justify-center p-1 sm:p-2 md:p-3 mb-2 md:mb-4 transition-transform duration-500 group-hover:-translate-y-2">
-                    <ProductPhoto loading="lazy" src={cat.src} alt={cat.name} className="max-w-full max-h-full w-auto h-auto object-contain mix-blend-multiply drop-shadow-sm" />
+                    <ProductPhoto loading="lazy" sizes="(min-width: 768px) 25vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply drop-shadow-sm" />
                   </div>
                   <h4 className="text-base sm:text-lg md:text-2xl font-logo tracking-wider text-center text-[#1A1A1A] group-hover:text-primary transition-colors">{cat.name}</h4>
                 </Link>
@@ -229,7 +233,7 @@ export default function Home() {
             {/* Mobile Swipe Indicator */}
             <div className="flex flex-col items-center gap-2 mt-4 md:hidden">
               <div className="flex items-center gap-1.5">
-                {CATEGORIES.map((_, idx) => (
+                {shownCategories.map((_, idx) => (
                   <span 
                     key={idx} 
                     className={`transition-all duration-300 rounded-full ${idx === catScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
@@ -280,18 +284,18 @@ export default function Home() {
           {/* Scattered Polaroid Gallery - Brought slightly lower on mobile */}
           <div className="w-full relative pt-14 sm:pt-16 -mb-1 sm:-mb-4 translate-y-3 sm:translate-y-0 flex justify-center items-center -space-x-6 sm:-space-x-10 md:-space-x-14 lg:-space-x-20 z-10">
             {[
-              { src: '/images/Chairs/Chairs/101/101A beige.webp', rotate: '-rotate-12', translateY: 'translate-y-10 md:translate-y-16', zIndex: 'z-10', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
-              { src: '/images/Storage Box/Storage Box/Black/111-L black.webp', rotate: 'rotate-6', translateY: '-translate-y-2 md:-translate-y-4', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
-              { src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Brown.webp', rotate: 'rotate-0', translateY: '-translate-y-8 md:-translate-y-12', zIndex: 'z-50', widthClass: 'w-32 sm:w-48 md:w-64 lg:w-80' },
-              { src: '/images/Dish Cabinet/Dish Cabinet/8000/8000 blue3.webp', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
-              { src: '/images/Tables/Tables/1011 Bingo Rattan Table/1011 brown.webp', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
+              { src: 'chairs-101/101a-beige', rotate: '-rotate-12', translateY: 'translate-y-10 md:translate-y-16', zIndex: 'z-10', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
+              { src: 'storage-box-black/111-l-black', rotate: 'rotate-6', translateY: '-translate-y-2 md:-translate-y-4', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
+              { src: 'drawers-mega-bunny-3l/mega-brown', rotate: 'rotate-0', translateY: '-translate-y-8 md:-translate-y-12', zIndex: 'z-50', widthClass: 'w-32 sm:w-48 md:w-64 lg:w-80' },
+              { src: 'dish-cabinets-8000/8000-blue3', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
+              { src: 'tables-1011-bingo-rattan-table/1011-brown', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
             ].map((item, index) => (
               <div 
                 key={index}
                 className={`${item.widthClass} bg-white p-1.5 sm:p-2 md:p-3 pb-6 sm:pb-8 md:pb-12 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
               >
                 <div className="w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
-                  <img loading="lazy" src={item.src} alt="" className="w-[90%] h-auto object-contain drop-shadow-sm" />
+                  <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 20rem, 33vw" src={item.src} alt="" className="w-[90%] h-auto object-contain drop-shadow-sm" />
                 </div>
               </div>
             ))}
@@ -330,26 +334,26 @@ export default function Home() {
           <div 
             onScroll={(e) => {
               const container = e.currentTarget;
-              const idx = Math.min(BESTSELLERS.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
+              const idx = Math.min(bestsellers.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
               setBestsellersScrollIdx(idx);
             }}
             className="flex md:hidden overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-8 pt-4 w-full items-stretch"
           >
-            {BESTSELLERS.map((item, idx) => (
+            {bestsellers.map((item, idx) => (
               <Link 
                 to={`/products/${item.id}`}
                 key={idx} 
                 className="w-[80vw] sm:w-[320px] shrink-0 snap-center snap-always flex flex-col cursor-pointer group"
               >
                 {/* External Number */}
-                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % BESTSELLERS.length) + 1).padStart(2, '0')}</span>
+                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
                 <div className="w-full bg-white rounded-[2.5rem] p-4 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-slate-200">
                   
                   {/* Image Container */}
                   <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <img loading="lazy" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   
                   {/* Text Container */}
@@ -371,7 +375,7 @@ export default function Home() {
           {/* Bestsellers Mobile Swipe Indicator */}
           <div className="flex flex-col items-center gap-2 mt-4 md:hidden">
             <div className="flex items-center gap-1.5">
-              {BESTSELLERS.map((_, idx) => (
+              {bestsellers.map((_, idx) => (
                 <span 
                   key={idx} 
                   className={`transition-all duration-300 rounded-full ${idx === bestsellersScrollIdx ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
@@ -390,21 +394,21 @@ export default function Home() {
             ref={bestsellersRef}
             className="hidden md:flex overflow-x-hidden scrollbar-none gap-8 pb-16 pt-4 w-full items-start"
           >
-            {[...BESTSELLERS, ...BESTSELLERS].map((item, idx) => (
+            {[...bestsellers, ...bestsellers].map((item, idx) => (
               <Link 
                 to={`/products/${item.id}`}
                 key={idx} 
-                className={`w-[320px] shrink-0 flex flex-col cursor-pointer group ${(idx % BESTSELLERS.length) % 2 === 1 ? 'mt-16 md:mt-24' : ''}`}
+                className={`w-[320px] shrink-0 flex flex-col cursor-pointer group ${(idx % bestsellers.length) % 2 === 1 ? 'mt-16 md:mt-24' : ''}`}
               >
                 {/* External Number */}
-                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % BESTSELLERS.length) + 1).padStart(2, '0')}</span>
+                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
                 <div className="w-full bg-white rounded-[2.5rem] p-5 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-[#1A1A1A] group-hover:scale-105">
                   
                   {/* Image Container */}
                   <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <img loading="lazy" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   
                   {/* Text Container */}
@@ -439,7 +443,7 @@ export default function Home() {
           <div className="relative w-full aspect-square max-h-72 sm:max-h-96 lg:max-h-none flex items-center justify-center my-2 lg:my-0 order-1 lg:order-2">
             <img 
               key={selectedMegaBunny.name}
-              src={selectedMegaBunny.src} 
+              src={photoUrl(selectedMegaBunny.src, 1600)}
               alt={`Mega Bunny ${selectedMegaBunny.name}`} 
               className="relative z-10 h-[95%] sm:h-[110%] md:h-[130%] lg:h-[150%] w-auto max-w-none object-contain drop-shadow-2xl animate-subtle-fade" 
             />
@@ -532,7 +536,7 @@ export default function Home() {
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
         >
-          {MORE_DRAWERS.map((product) => <ProductCard key={product.id} product={product} />)}
+          {moreDrawers.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
 
         <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
@@ -562,7 +566,7 @@ export default function Home() {
           <div className="relative w-full aspect-square flex items-center justify-center my-6 lg:my-0">
             <img 
               key={selectedVariant.name}
-              src={selectedVariant.src} 
+              src={photoUrl(selectedVariant.src, 800)}
               alt={`890 ${selectedVariant.name}`} 
               className="relative z-10 h-full md:h-[110%] w-auto max-w-none object-contain drop-shadow-2xl scale-[1.1] translate-x-[-15%] translate-y-[10%] animate-subtle-fade" 
             />
@@ -597,7 +601,7 @@ export default function Home() {
                   style={{ left: pos.left, top: pos.top }}
                   onClick={() => setSelectedVariant(variant)}
                 >
-                  <img loading="lazy" src={variant.src} alt={variant.name} className="w-[110%] max-w-none h-auto object-contain drop-shadow-sm transition-transform duration-300" />
+                  <ProductPhoto compact loading="lazy" src={variant.src} alt={variant.name} className="w-[110%] max-w-none h-auto object-contain drop-shadow-sm transition-transform duration-300" />
                 </button>
               );
             })}
@@ -637,7 +641,7 @@ export default function Home() {
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
         >
-          {MORE_CHAIRS.map((product, idx) => (
+          {moreChairs.map((product, idx) => (
             <ProductCard key={product.id} product={product} image={findPhoto(product, CHAIR_CARD_COLORS[idx])} />
           ))}
         </div>

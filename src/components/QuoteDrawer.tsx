@@ -1,6 +1,6 @@
 import { X, Plus, Minus, ClipboardList, Send, Mail, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuote } from '../context/QuoteContext';
 import { Button } from './ui/Button';
 import { generateMailtoUrl, generateGmailWebUrl, RECIPIENT_EMAIL } from '../utils/quoteEmail';

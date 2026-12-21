@@ -1,4 +1,4 @@
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router';
 import { Menu, X, ClipboardList, ArrowRight, Megaphone } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { CONTACT } from '../constants/site';
@@ -23,10 +23,6 @@ export default function RootLayout() {
   const isMobileMenuOpen = menuOpenOn === location.pathname;
   const setIsMobileMenuOpen = (isOpen: boolean) => setMenuOpenOn(isOpen ? location.pathname : null);
   const { quoteCount, setIsQuoteOpen, isQuoteOpen } = useQuote();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
 
   useEffect(() => {
     if (isMobileMenuOpen || isQuoteOpen) {
@@ -218,7 +214,7 @@ export default function RootLayout() {
                 </div>
                 {/* Image */}
                 <div className="absolute -right-8 -bottom-4 h-[130%] w-3/5 z-0 pointer-events-none">
-                  <img src="/images/Drawers%20&%20Cabinets/Drawers%20and%20Cabinets/Mega%20Bunny%203L/MEGA%20White.webp" alt="White Cabinet" className="w-full h-full object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]" />
+                  <img src="/images/gallery/mega-bunny-white.webp" alt="White Cabinet" className="w-full h-full object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]" />
                 </div>
               </div>
             </div>

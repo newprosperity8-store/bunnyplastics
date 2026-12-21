@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuote } from '../context/QuoteContext';
 
 /** Opens the quote list when it has items, otherwise sends the buyer to the products. */

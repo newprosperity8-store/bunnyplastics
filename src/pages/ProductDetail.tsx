@@ -1,22 +1,43 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { data, Link } from 'react-router';
+import type { Route } from './+types/ProductDetail';
 import { ChevronLeft, ChevronRight, ClipboardPlus } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { Button } from '../components/ui/Button';
 import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
+import { useCatalog } from '../context/CatalogContext';
 import { useQuote } from '../context/QuoteContext';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { categoryName, findPhoto, formatDimensions, getProduct, photoAlt, productsIn, type Product } from '../lib/catalog';
-import NotFound from './NotFound';
+import { findPhoto, formatDimensions, photoAlt, type Product } from '../lib/catalog';
+import { loadCatalog } from '../lib/catalog.server';
+import { pageMeta } from '../lib/meta';
+import { NotFoundMessage, notFoundMeta } from './NotFound';
 
-export default function ProductDetail() {
-  const { id } = useParams();
-  const product = getProduct(id);
+/** Only sets the status, so unknown products answer with a real 404. The page reads the shared catalog. */
+export async function loader({ params }: Route.LoaderArgs) {
+  const { products } = await loadCatalog();
+  return data(null, products.some(p => p.id === params.id) ? 200 : 404);
+}
+
+// Inside the site the catalog is already loaded, so opening a product needs no server trip
+export const clientLoader = () => null;
+
+export const meta: Route.MetaFunction = ({ params, matches }) => {
+  const product = matches[0].loaderData.products.find(p => p.id === params.id);
+  if (!product) return notFoundMeta('Product');
+  return pageMeta({
+    title: `${product.name}${product.code ? ` ${product.code}` : ''}: Wholesale Philippines`,
+    description: `${product.intro}${product.sizes.length === 1 ? ` ${formatDimensions(product.sizes[0])}.` : ''} Request a wholesale or bulk quote from Bunny.`,
+    path: `/products/${product.id}`,
+  });
+};
+
+export default function ProductDetail({ params }: Route.ComponentProps) {
+  const product = useCatalog().getProduct(params.id);
 
   // The key gives every product a fresh page, so no photo or color carries over from the last one
-  return product ? <ProductView key={product.id} product={product} /> : <NotFound what="Product" />;
+  return product ? <ProductView key={product.id} product={product} /> : <NotFoundMessage what="Product" />;
 }
 
 function ProductView({ product }: { product: Product }) {
@@ -30,19 +51,15 @@ function ProductView({ product }: { product: Product }) {
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
   const [relatedScrollIdx, setRelatedScrollIdx] = useState(0);
   const { addToQuote } = useQuote();
+  const { categoryName, productsIn } = useCatalog();
 
   const category = categoryName(product.category);
   const size = product.sizes.find(s => s.label === selectedSize);
   const hasSizeChoice = product.sizes.some(s => s.label);
-  const code = size?.code ?? product.code;
+  const code = size?.code ?? product.code ?? undefined;
   const matchingPhoto = selectedColor ? findPhoto(product, selectedColor, selectedSize) : product.mainImage;
   const activeImage = pickedImage ?? matchingPhoto ?? product.mainImage;
   const colorHasNoPhoto = activeImage !== '' && !pickedImage && !matchingPhoto;
-
-  usePageMeta({
-    title: `${product.name}${product.code ? ` ${product.code}` : ''}: Wholesale Philippines`,
-    description: `${product.intro}${product.sizes.length === 1 ? ` ${formatDimensions(product.sizes[0])}.` : ''} Request a wholesale or bulk quote from Bunny.`,
-  });
 
   const handleAddToQuote = () => {
     addToQuote({
@@ -94,6 +111,8 @@ function ProductView({ product }: { product: Product }) {
           >
             <ProductPhoto 
               src={activeImage} 
+              sizes={isZooming ? '100vw' : '(min-width: 1024px) 35vw, 80vw'}
+              fetchPriority="high"
               alt={photoAlt(product, activeImage)}
               className="w-full h-full object-contain mix-blend-multiply"
               style={{
@@ -127,7 +146,7 @@ function ProductView({ product }: { product: Product }) {
                     onClick={() => setPickedImage(img)}
                     className={`aspect-square bg-white rounded-2xl shadow-sm border p-2 flex items-center justify-center transition-all ${activeImage === img ? 'border-[#1A1A1A] ring-2 ring-[#1A1A1A]/20' : 'border-slate-100 hover:border-slate-300'}`}
                   >
-                    <img loading="lazy" src={img} alt={`${product.name} thumbnail ${thumbnailStartIndex + idx + 1}`} className="w-full h-full object-contain mix-blend-multiply" />
+                    <ProductPhoto compact loading="lazy" src={img} alt={`${product.name} thumbnail ${thumbnailStartIndex + idx + 1}`} className="w-full h-full object-contain mix-blend-multiply" />
                   </button>
                 ))}
               </div>

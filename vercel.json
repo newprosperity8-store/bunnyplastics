@@ -1,27 +1,10 @@
 {
+  "framework": "react-router",
   "redirects": [
     {
       "source": "/distributors",
       "destination": "/resellers",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/products",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/products/:id",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/about",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/resellers",
-      "destination": "/index.html"
     }
   ],
   "headers": [

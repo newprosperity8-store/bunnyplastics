@@ -1,13 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { pageMeta } from '../lib/meta';
+
+export const meta = () => pageMeta({
+  title: 'About Us: Philippine Plastic Manufacturer Since 1996',
+  description: 'Bunny has made durable plastic furniture and houseware for Filipino homes since 1996, from our base in Caloocan City, Metro Manila.',
+  path: '/about',
+});
 
 export default function About() {
-  usePageMeta({
-    title: 'About Us: Philippine Plastic Manufacturer Since 1996',
-    description: 'Bunny has made durable plastic furniture and houseware for Filipino homes since 1996, from our base in Caloocan City, Metro Manila.',
-  });
-
   return (
     <div className="flex flex-col w-full bg-white min-h-screen overflow-hidden">
       {/* Wrapper for Red Background */}

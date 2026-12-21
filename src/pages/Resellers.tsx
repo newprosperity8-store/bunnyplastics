@@ -8,14 +8,15 @@ import {
   getBarangaysByMunicipality 
 } from '@aivangogh/ph-address';
 import { Select } from '../components/ui/Select';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { pageMeta } from '../lib/meta';
+
+export const meta = () => pageMeta({
+  title: 'Become a Reseller of Plastic Furniture in the Philippines',
+  description: 'Apply to resell Bunny plastic chairs, tables, drawers, cabinets and storage boxes. Buy factory-direct from a Philippine manufacturer since 1996.',
+  path: '/resellers',
+});
 
 export default function Resellers() {
-  usePageMeta({
-    title: 'Become a Reseller of Plastic Furniture in the Philippines',
-    description: 'Apply to resell Bunny plastic chairs, tables, drawers, cabinets and storage boxes. Buy factory-direct from a Philippine manufacturer since 1996.',
-  });
-
   const [currentStep, setCurrentStep] = useState(0);
   const [partnerCardIdx, setPartnerCardIdx] = useState(0);
   const [error, setError] = useState('');

@@ -9,6 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
+build
+.react-router
+.vercel
 dist-ssr
 *.local
 
