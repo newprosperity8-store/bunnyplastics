@@ -452,12 +452,12 @@ export default function Resellers() {
                 <div className="absolute bottom-0 right-0 w-full h-full flex justify-end items-end">
                    <div className="flex items-end -mr-10 md:-mr-16 translate-y-24 md:translate-y-40">
                       <img 
-                        src="/images/Drawers%20&%20Cabinets/Drawers%20and%20Cabinets/Mega%20Bunny%203L/MEGA%20Brown.webp" 
+                        src="/images/gallery/mega-bunny-brown.webp" 
                         alt="Mega Bunny Brown" 
                         className="w-56 sm:w-72 md:w-80 lg:w-104 drop-shadow-2xl z-10 -mr-32 sm:-mr-40 md:-mr-56 lg:-mr-72" 
                       />
                       <img 
-                        src="/images/Drawers%20&%20Cabinets/Drawers%20and%20Cabinets/Mega%20Bunny%203L/MEGA%20White.webp" 
+                        src="/images/gallery/mega-bunny-white.webp" 
                         alt="Mega Bunny White" 
                         className="w-64 sm:w-80 md:w-96 lg:w-120 drop-shadow-2xl z-20" 
                       />
@@ -469,12 +469,12 @@ export default function Resellers() {
               <div className="flex md:hidden w-full pt-8 justify-center items-center">
                 <div className="flex items-end justify-center -mb-4">
                   <img 
-                    src="/images/Drawers%20&%20Cabinets/Drawers%20and%20Cabinets/Mega%20Bunny%203L/MEGA%20Brown.webp" 
+                    src="/images/gallery/mega-bunny-brown.webp" 
                     alt="Mega Bunny Brown" 
                     className="w-32 sm:w-40 h-auto drop-shadow-xl z-10 -mr-14" 
                   />
                   <img 
-                    src="/images/Drawers%20&%20Cabinets/Drawers%20and%20Cabinets/Mega%20Bunny%203L/MEGA%20White.webp" 
+                    src="/images/gallery/mega-bunny-white.webp" 
                     alt="Mega Bunny White" 
                     className="w-36 sm:w-44 h-auto drop-shadow-xl z-20" 
                   />
