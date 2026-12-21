@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import RootLayout from './layouts/RootLayout';
 
 const Home = lazy(() => import('./pages/Home'));
 const ProductsHub = lazy(() => import('./pages/ProductsHub'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
-const Distributors = lazy(() => import('./pages/Distributors'));
+const Resellers = lazy(() => import('./pages/Resellers'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const About = lazy(() => import('./pages/About'));
 
 const PageLoader = () => (
@@ -52,10 +53,23 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: 'distributors',
+        path: 'resellers',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <Distributors />
+            <Resellers />
+          </Suspense>
+        ),
+      },
+      {
+        // vercel.json redirects this on the server; this covers in-app and local use
+        path: 'distributors',
+        element: <Navigate to="/resellers" replace />,
+      },
+      {
+        path: '*',
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <NotFound />
           </Suspense>
         ),
       }

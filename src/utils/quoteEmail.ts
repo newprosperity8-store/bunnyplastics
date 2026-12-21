@@ -1,6 +1,7 @@
-import type { CartItem } from '../context/CartContext';
+import { CONTACT } from '../constants/site';
+import type { QuoteItem } from '../context/QuoteContext';
 
-export const RECIPIENT_EMAIL = 'newprosperity.8@gmail.com';
+export const RECIPIENT_EMAIL = CONTACT.email;
 
 /**
  * Security layer: Sanitizes user input against CRLF injection, XSS, and header tampering.
@@ -21,20 +22,20 @@ export interface QuoteCustomerDetails {
 }
 
 /**
- * Generates structured, readable quote email body text listing all items in the cart.
+ * Generates structured, readable quote email body text listing all items in the quote list.
  */
-export function generateQuoteEmailBody(items: CartItem[], details?: QuoteCustomerDetails): string {
+export function generateQuoteEmailBody(items: QuoteItem[], details?: QuoteCustomerDetails): string {
   if (!items || items.length === 0) {
     return 'Hi BunnyPlastics Team,\n\nI am interested in requesting a quote for your products.\n\nThank you!';
   }
 
   const itemListFormatted = items.map((item, index) => {
-    const productIdStr = item.productId ? ` (Product ID: ${sanitizeText(item.productId)})` : '';
+    const codeStr = item.code ? ` (Product Code: ${sanitizeText(item.code)})` : '';
     const colorStr = item.color ? `\n   - Color: ${sanitizeText(item.color)}` : '';
     const sizeStr = item.size ? `\n   - Size: ${sanitizeText(item.size)}` : '';
     const qtyStr = `\n   - Quantity: ${item.qty}`;
     
-    return `${index + 1}. ${sanitizeText(item.name)}${productIdStr}${colorStr}${sizeStr}${qtyStr}`;
+    return `${index + 1}. ${sanitizeText(item.name)}${codeStr}${colorStr}${sizeStr}${qtyStr}`;
   }).join('\n\n');
 
   let customerSection = '';
@@ -44,7 +45,7 @@ export function generateQuoteEmailBody(items: CartItem[], details?: QuoteCustome
     const sanitizedLocation = details.location ? sanitizeText(details.location) : '';
     const sanitizedNotes = details.notes ? sanitizeText(details.notes) : '';
 
-    customerSection = '\n\n--- Customer Details ---';
+    if (sanitizedName || sanitizedContact || sanitizedLocation || sanitizedNotes) customerSection = '\n\n--- Customer Details ---';
     if (sanitizedName) customerSection += `\nName: ${sanitizedName}`;
     if (sanitizedContact) customerSection += `\nContact Info: ${sanitizedContact}`;
     if (sanitizedLocation) customerSection += `\nLocation/Address: ${sanitizedLocation}`;
@@ -53,7 +54,7 @@ export function generateQuoteEmailBody(items: CartItem[], details?: QuoteCustome
 
   return `Hi BunnyPlastics Team,
 
-I am interested in requesting a quote for the following product(s) in my cart:
+I am interested in requesting a quote for the following product(s) in my quote list:
 
 ${itemListFormatted}${customerSection}
 
@@ -65,7 +66,7 @@ Thank you!`;
 /**
  * Creates mailto link with URL encoding for security and standards compliance.
  */
-export function generateMailtoUrl(items: CartItem[], details?: QuoteCustomerDetails): string {
+export function generateMailtoUrl(items: QuoteItem[], details?: QuoteCustomerDetails): string {
   const subject = `Quote Request - BunnyPlastics (${items.length} item${items.length === 1 ? '' : 's'})`;
   const body = generateQuoteEmailBody(items, details);
   
@@ -75,7 +76,7 @@ export function generateMailtoUrl(items: CartItem[], details?: QuoteCustomerDeta
 /**
  * Creates a direct web Gmail composition link for browsers/desktop fallback.
  */
-export function generateGmailWebUrl(items: CartItem[], details?: QuoteCustomerDetails): string {
+export function generateGmailWebUrl(items: QuoteItem[], details?: QuoteCustomerDetails): string {
   const subject = `Quote Request - BunnyPlastics (${items.length} item${items.length === 1 ? '' : 's'})`;
   const body = generateQuoteEmailBody(items, details);
   

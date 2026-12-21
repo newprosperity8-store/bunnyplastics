@@ -1,23 +1,35 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingCart, ArrowRight, Megaphone } from 'lucide-react';
+import { Menu, X, ClipboardList, ArrowRight, Megaphone } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { useCart } from '../context/CartContext';
-import { CartDrawer } from '../components/CartDrawer';
+import { CONTACT } from '../constants/site';
+import { useQuote } from '../context/QuoteContext';
+import { QuoteDrawer } from '../components/QuoteDrawer';
 import { Button } from '../components/ui/Button';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-6 h-6 p-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="2" y="2" width="20" height="20" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M17.5 6.5h.01" />
+  </svg>
+);
+
 export default function RootLayout() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { cartCount, setIsCartOpen, isCartOpen } = useCart();
+  // Remembers the page the menu was opened on, so moving to another page closes it
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const isMobileMenuOpen = menuOpenOn === location.pathname;
+  const setIsMobileMenuOpen = (isOpen: boolean) => setMenuOpenOn(isOpen ? location.pathname : null);
+  const { quoteCount, setIsQuoteOpen, isQuoteOpen } = useQuote();
 
   useEffect(() => {
-    setIsMobileMenuOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (isMobileMenuOpen || isCartOpen) {
+    if (isMobileMenuOpen || isQuoteOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -25,10 +37,10 @@ export default function RootLayout() {
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isMobileMenuOpen, isCartOpen]);
+  }, [isMobileMenuOpen, isQuoteOpen]);
 
   const isQuotePage = location.pathname === '/quote';
-  const isWhiteBgPage = location.pathname.startsWith('/distributors') || location.pathname.startsWith('/products') || location.pathname.startsWith('/about');
+  const isWhiteBgPage = location.pathname.startsWith('/resellers') || location.pathname.startsWith('/products') || location.pathname.startsWith('/about');
 
   return (
     <div className={`min-h-screen flex flex-col relative ${isWhiteBgPage ? 'bg-white' : 'bg-background'}`}>
@@ -72,8 +84,8 @@ export default function RootLayout() {
             <div className="w-full bg-primary text-white py-2 flex items-center justify-center text-[10px] md:text-xs font-bold tracking-widest uppercase relative z-50">
               <Megaphone size={14} className="mr-2 inline-block" />
               <span>
-                We're looking for distributors{' '}
-                <Link to="/distributors" className="underline hover:text-slate-200 transition-colors">
+                We're looking for resellers{' '}
+                <Link to="/resellers" className="underline hover:text-slate-200 transition-colors">
                   Apply Here
                 </Link>
               </span>
@@ -102,19 +114,22 @@ export default function RootLayout() {
                 </Link>
               </div>
 
-              {/* Universal Right Navigation (Cart) */}
-              <div className="flex flex-1 items-center justify-end">
+              {/* Universal Right Navigation (Quote) */}
+              <div className="flex flex-1 items-center justify-end gap-8">
+                <Link to="/resellers" className="hidden lg:block text-sm font-bold tracking-widest uppercase mt-1 text-foreground hover:text-primary transition-colors">
+                  Become a Reseller
+                </Link>
                 <button 
-                  onClick={() => setIsCartOpen(true)} 
+                  onClick={() => setIsQuoteOpen(true)} 
                   className="relative p-2 text-foreground hover:text-primary transition-colors cursor-pointer group flex items-center gap-3"
-                  aria-label="Open Cart"
+                  aria-label="Open quote list"
                 >
-                  <span className="hidden md:block text-sm font-bold tracking-widest uppercase mt-1">Cart</span>
+                  <span className="hidden md:block text-sm font-bold tracking-widest uppercase mt-1">Quote</span>
                   <div className="relative">
-                    <ShoppingCart className="w-6 h-6 md:w-7 md:h-7" />
-                    {cartCount > 0 && (
+                    <ClipboardList className="w-6 h-6 md:w-7 md:h-7" />
+                    {quoteCount > 0 && (
                       <span className="absolute top-0 right-0 transform translate-x-1 -translate-y-1 bg-primary text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
-                        {cartCount}
+                        {quoteCount}
                       </span>
                     )}
                   </div>
@@ -141,6 +156,7 @@ export default function RootLayout() {
             <button 
               onClick={() => setIsMobileMenuOpen(false)}
               className="absolute top-8 right-6 md:right-8 text-slate-400 hover:text-primary transition-colors p-2 cursor-pointer z-50"
+              aria-label="Close menu"
             >
               <X className="w-8 h-8 pointer-events-none" strokeWidth={1.5} />
             </button>
@@ -161,12 +177,13 @@ export default function RootLayout() {
                   { path: '/', label: 'HOME' },
                   { path: '/products', label: 'PRODUCTS' },
                   { path: '/about', label: 'ABOUT US' },
-                  { path: '/distributors', label: 'RESELLERS' }
+                  { path: '/resellers', label: 'BECOME A RESELLER' }
                 ].map((item, i) => (
                   <Link 
                     key={item.path} 
                     to={item.path}
-                    className="relative text-3xl md:text-4xl font-bold text-foreground uppercase tracking-widest hover:text-primary flex items-center group w-max transition-all duration-500 ease-out"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="relative text-2xl md:text-3xl font-bold text-foreground uppercase tracking-widest hover:text-primary flex items-center group w-max transition-all duration-500 ease-out"
                     style={{
                       transitionDelay: isMobileMenuOpen ? `${i * 50 + 100}ms` : '0ms',
                       opacity: isMobileMenuOpen ? 1 : 0,
@@ -192,7 +209,7 @@ export default function RootLayout() {
                     Interested in Reselling?
                   </h4>
                   <Link 
-                    to="/distributors" 
+                    to="/resellers" 
                     className="text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest hover:text-primary flex items-center mt-3 w-max transition-colors"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
@@ -223,57 +240,66 @@ export default function RootLayout() {
 
       <footer className="relative bg-[#1A1A1A] pt-32 pb-12 mt-32 text-white rounded-t-[40px] md:rounded-t-[80px]">
         {/* Popping out logo */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 md:w-40 aspect-square bg-white rounded-full flex items-center justify-center p-2 shadow-2xl overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 aspect-square bg-white rounded-full flex items-center justify-center p-2 shadow-2xl">
           <Link to="/" className="w-full h-full flex items-center justify-center rounded-full overflow-hidden">
-            <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="w-full h-full object-cover scale-110" />
+            <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="w-full h-full object-contain rounded-full" />
           </Link>
         </div>
 
         <div className="container mx-auto px-6 md:px-12 xl:px-24">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-0">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-0">
             {/* Left Column */}
-            <div className="flex flex-col items-center md:items-start text-center md:text-left h-full md:border-r border-white/20 md:pr-12 lg:pr-16 py-4">
-              <div className="flex flex-col items-center md:items-start gap-6 font-logo text-2xl md:text-3xl tracking-widest uppercase mb-12">
+            <div className="flex flex-col items-center lg:items-start text-center lg:text-left h-full lg:border-r border-white/20 lg:pr-8 xl:pr-16 py-4">
+              <div className="flex flex-col items-center lg:items-start gap-6 font-logo text-2xl md:text-3xl tracking-widest uppercase mb-12">
                 <Link to="/" className="hover:text-primary transition-colors">Home</Link>
                 <Link to="/products" className="hover:text-primary transition-colors">Products</Link>
                 <Link to="/about" className="hover:text-primary transition-colors">About Us</Link>
-                <Link to="/distributors" className="hover:text-primary transition-colors">Distributors</Link>
+                <Link to="/resellers" className="hover:text-primary transition-colors">Become a Reseller</Link>
               </div>
-              <div className="mt-auto flex flex-col items-center md:items-start gap-3">
+              <div className="mt-auto flex flex-col items-center lg:items-start gap-3">
                 <h4 className="font-sans text-sm font-bold tracking-widest uppercase text-white">Contact Us</h4>
-                <div className="flex gap-4 mt-2 justify-center md:justify-start">
-                  <a href="https://www.facebook.com/bunnyplasticproducts/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center hover:scale-110 transition-transform">
-                    <img src="/images/icons/facebook_icon.webp" alt="Facebook" className="w-10 h-10 object-contain" />
+                <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
+                  Want to become a reseller, or need a wholesale or bulk quote? Message us:
+                </p>
+                <div className="flex flex-col items-center lg:items-start gap-1 text-sm text-slate-300">
+                  <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
+                    <img src="/images/icons/facebook_icon.webp" alt="" className="w-6 h-6 object-contain" />
+                    Facebook Messenger
                   </a>
-                  <a href="tel:283638924" className="flex items-center justify-center hover:scale-110 transition-transform">
-                    <img src="/images/icons/phone_icon.webp" alt="Phone" className="w-10 h-10 object-contain" />
+                  <a href={CONTACT.instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
+                    <InstagramIcon />
+                    Instagram {CONTACT.instagram.label}
                   </a>
+                  <a href={CONTACT.mobile.href} className="py-1 hover:text-white transition-colors">Mobile: {CONTACT.mobile.label}</a>
+                  <a href={CONTACT.landline.href} className="py-1 hover:text-white transition-colors">Landline: {CONTACT.landline.label}</a>
+                  <a href={`mailto:${CONTACT.email}`} className="py-1 hover:text-white transition-colors">Email: {CONTACT.email}</a>
                 </div>
               </div>
             </div>
 
             {/* Middle Column */}
-            <div className="flex flex-col items-center justify-center h-full md:px-12 lg:px-16 text-center py-4">
+            <div className="flex flex-col items-center justify-center h-full lg:px-8 xl:px-16 text-center py-4">
               <h3 className="text-4xl md:text-5xl font-logo mb-4 tracking-wide">Ready to get started?</h3>
               <p className="text-slate-300 mb-10 max-w-sm mx-auto leading-relaxed">
                 Register your store today and gain access to exclusive reseller benefits and new products!
               </p>
               <div className="flex justify-center w-full max-w-sm mx-auto">
-                <Button href="/distributors" className="w-full uppercase tracking-wider group text-sm">
+                <Button href="/resellers" className="w-full uppercase tracking-wider group text-sm whitespace-nowrap">
                   APPLY NOW <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
             </div>
 
             {/* Right Column */}
-            <div className="flex flex-col items-center md:items-end text-center md:text-right h-full md:border-l border-white/20 md:pl-12 lg:pl-16 py-4">
+            <div className="flex flex-col items-center lg:items-end text-center lg:text-right h-full lg:border-l border-white/20 lg:pl-8 xl:pl-16 py-4">
               <a 
                 href="https://maps.google.com/?q=54B+B.+Serrano+Street+corner+7th+Avenue,+Caloocan+City+1400,+Metro+Manila,+Philippines" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="block relative w-72 h-48 rounded-3xl overflow-hidden shadow-lg group border-2 border-white/10 hover:border-primary transition-all mb-8"
+                className="block relative w-72 max-w-full h-48 rounded-3xl overflow-hidden shadow-lg group border-2 border-white/10 hover:border-primary transition-all mb-8"
               >
                  <iframe 
+                   title="Map to Bunny Plastics in Caloocan City"
                    src="https://maps.google.com/maps?q=54B%20B.%20Serrano%20Street%20corner%207th%20Avenue,%20Caloocan%20City,%20Philippines&t=m&z=15&output=embed&iwloc=near" 
                    width="100%" 
                    height="100%" 
@@ -286,9 +312,9 @@ export default function RootLayout() {
                  <div className="absolute inset-0 bg-[#1A1A1A]/30 group-hover:bg-transparent transition-colors"></div>
               </a>
 
-              <div className="mt-auto flex flex-col items-center md:items-end gap-3 text-slate-300 font-medium">
+              <div className="mt-auto flex flex-col items-center lg:items-end gap-3 text-slate-300 font-medium">
                 <h4 className="font-logo text-2xl md:text-3xl tracking-widest uppercase text-white">Visit Us At:</h4>
-                <div className="text-center md:text-right leading-relaxed max-w-70">
+                <div className="text-center lg:text-right leading-relaxed max-w-70">
                   <p>54B B. Serrano Street corner 7th Avenue, Caloocan City 1400, Metro Manila, Philippines</p>
                 </div>
               </div>
@@ -296,7 +322,7 @@ export default function RootLayout() {
           </div>
         </div>
       </footer>
-      <CartDrawer />
+      <QuoteDrawer />
       <Analytics />
       <SpeedInsights />
     </div>

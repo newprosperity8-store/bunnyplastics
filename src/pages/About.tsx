@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function About() {
+  usePageMeta({
+    title: 'About Us: Philippine Plastic Manufacturer Since 1996',
+    description: 'Bunny has made durable plastic furniture and houseware for Filipino homes since 1996, from our base in Caloocan City, Metro Manila.',
+  });
+
   return (
     <div className="flex flex-col w-full bg-white min-h-screen overflow-hidden">
       {/* Wrapper for Red Background */}
@@ -12,9 +18,9 @@ export default function About() {
             
             {/* Giant Title */}
             <div className="w-full flex justify-center relative z-10 overflow-visible pointer-events-none">
-              <h2 className="text-[3.5rem] sm:text-[5rem] md:text-[7rem] lg:text-[8rem] xl:text-[10rem] font-logo text-white leading-[0.8] tracking-tighter uppercase whitespace-nowrap">
+              <h1 className="text-[3.5rem] sm:text-[5rem] md:text-[7rem] lg:text-[8rem] xl:text-[10rem] font-logo text-white leading-[0.8] tracking-tighter uppercase whitespace-nowrap">
                 ABOUT US
-              </h2>
+              </h1>
             </div>
           </div>
 
@@ -34,7 +40,7 @@ export default function About() {
                 className={`w-16 sm:w-24 md:w-36 lg:w-48 bg-white p-1 sm:p-1.5 md:p-2 pb-4 sm:pb-6 md:pb-10 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
               >
                 <div className="w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
-                  <img src={item.src} alt={`Gallery ${index}`} className="w-[90%] h-auto object-contain" />
+                  <img src={item.src} alt="" className="w-[90%] h-auto object-contain" />
                 </div>
               </div>
             ))}
@@ -135,7 +141,7 @@ export default function About() {
                   Register your store today and gain access to exclusive reseller benefits and new products!
                 </p>
                 <Link 
-                  to="/distributors"
+                  to="/resellers"
                   className="inline-flex items-center justify-center px-8 py-3 bg-white text-[#1A1A1A] rounded-full font-bold text-sm tracking-widest uppercase hover:bg-slate-200 transition-colors group cursor-pointer"
                 >
                   Apply Now

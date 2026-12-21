@@ -7,6 +7,7 @@ export const COLOR_MAP: Record<string, string> = {
   Lime: '#84cc16',
   Turquoise: '#2dd4bf',
   Blue: '#3b82f6',
+  'Powder Blue': '#a5c8d8',
   Violet: '#8b5cf6',
   Purple: '#a855f7',
   Pink: '#ec4899',
@@ -30,4 +31,5 @@ export const COLOR_MAP: Record<string, string> = {
   Cream: '#fef3c7',
   Clear: 'transparent',
   Transparent: 'transparent',
+  Assorted: 'linear-gradient(135deg, #3b82f6 25%, #84cc16 25% 50%, #eab308 50% 75%, #f97316 75%)',
 };

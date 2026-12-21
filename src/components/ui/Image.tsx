@@ -17,8 +17,7 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(
         height={height}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
-        // @ts-ignore - React types might not fully support fetchpriority yet
-        fetchpriority={eager ? 'high' : 'auto'}
+        fetchPriority={eager ? 'high' : 'auto'}
         className={cn("object-cover", className)}
         {...props}
       />

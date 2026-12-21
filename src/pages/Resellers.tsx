@@ -8,8 +8,14 @@ import {
   getBarangaysByMunicipality 
 } from '@aivangogh/ph-address';
 import { Select } from '../components/ui/Select';
+import { usePageMeta } from '../hooks/usePageMeta';
 
-export default function Distributors() {
+export default function Resellers() {
+  usePageMeta({
+    title: 'Become a Reseller of Plastic Furniture in the Philippines',
+    description: 'Apply to resell Bunny plastic chairs, tables, drawers, cabinets and storage boxes. Buy factory-direct from a Philippine manufacturer since 1996.',
+  });
+
   const [currentStep, setCurrentStep] = useState(0);
   const [partnerCardIdx, setPartnerCardIdx] = useState(0);
   const [error, setError] = useState('');
@@ -45,7 +51,7 @@ export default function Distributors() {
     }
     if (formData.regionCode && provinces.length === 0) {
       // e.g. NCR where there are no provinces
-      return getAllMunicipalities().filter(m => m.provinceCode === formData.regionCode || (m as any).regionCode === formData.regionCode);
+      return getAllMunicipalities().filter(m => m.provinceCode === formData.regionCode || (m as { regionCode?: string }).regionCode === formData.regionCode);
     }
     return [];
   }, [formData.provinceCode, formData.regionCode, provinces.length]);
@@ -62,7 +68,7 @@ export default function Distributors() {
         setError('Please enter a valid email address.');
         return false;
       }
-      const phoneRegex = /^[0-9\-\+\s\(\)]+$/;
+      const phoneRegex = /^[0-9\-+\s()]+$/;
       if (formData.landline && !phoneRegex.test(formData.landline)) {
         setError('Landline number must be numeric (dashes and spaces allowed).');
         return false;
@@ -102,7 +108,7 @@ export default function Distributors() {
     setCurrentStep((prev) => Math.max(prev - 1, 0));
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: { target: { name: string; value: string } }) => {
     const { name, value } = e.target;
     
     // Handle cascading resets
@@ -238,7 +244,7 @@ export default function Distributors() {
       }
 
       // 2. Submission Rate-Limiting Cooldown (60s)
-      const lastSubmitTime = localStorage.getItem('last_distributor_submit_time');
+      const lastSubmitTime = localStorage.getItem('last_reseller_submit_time');
       if (lastSubmitTime && Date.now() - parseInt(lastSubmitTime) < 60000) {
         const secondsLeft = Math.ceil((60000 - (Date.now() - parseInt(lastSubmitTime))) / 1000);
         setError(`Security Cooldown: Please wait ${secondsLeft} seconds before submitting another application.`);
@@ -259,7 +265,8 @@ export default function Distributors() {
       });
 
       try {
-        const payload: any = {
+        const files: Record<string, { data: string; mimeType: string; name: string }> = {};
+        const payload = {
           apiKey: "BunnyPlastics_App_2026_SecureKey",
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -273,17 +280,17 @@ export default function Distributors() {
           barangay: barangays.find(b => b.psgcCode === formData.barangayCode)?.name || '',
           storeAddress: formData.storeAddress,
           zipCode: formData.zipCode,
-          files: {}
+          files
         };
 
         if (formData.mayorsPermit) {
-          payload.files.mayorsPermit = await compressAndConvertFile(formData.mayorsPermit);
+          files.mayorsPermit = await compressAndConvertFile(formData.mayorsPermit);
         }
         if (formData.dtiRegistration) {
-          payload.files.dtiRegistration = await compressAndConvertFile(formData.dtiRegistration);
+          files.dtiRegistration = await compressAndConvertFile(formData.dtiRegistration);
         }
         if (formData.businessPermit) {
-          payload.files.businessPermit = await compressAndConvertFile(formData.businessPermit);
+          files.businessPermit = await compressAndConvertFile(formData.businessPermit);
         }
 
         setSubmissionModal({
@@ -301,7 +308,7 @@ export default function Distributors() {
         });
         
         if (response.ok) {
-          localStorage.setItem('last_distributor_submit_time', Date.now().toString());
+          localStorage.setItem('last_reseller_submit_time', Date.now().toString());
           setSubmissionModal({
             isOpen: true,
             status: 'success',
@@ -310,7 +317,7 @@ export default function Distributors() {
         } else {
           throw new Error('Network response was not ok');
         }
-      } catch (err: any) {
+      } catch (err) {
         console.error('Error submitting form:', err);
         setSubmissionModal({
           isOpen: true,
@@ -359,9 +366,9 @@ export default function Distributors() {
       >
         <div className="absolute inset-0 bg-black/40 z-0"></div>
         <div className="flex flex-col items-center z-10 w-full text-center px-6">
-          <h2 className="text-4xl sm:text-5xl md:text-7xl font-logo text-white tracking-wide mb-4 relative z-0 uppercase drop-shadow-lg">
-            Become a Partner
-          </h2>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-logo text-white tracking-wide mb-4 relative z-0 uppercase drop-shadow-lg">
+            Become a Reseller
+          </h1>
           <p className="text-lg md:text-xl text-white/90 max-w-2xl font-medium drop-shadow-md">
             Join the BunnyPlastics family and bring durable, high-quality products to your community.
           </p>
@@ -560,7 +567,7 @@ export default function Distributors() {
                         <label className="text-sm font-bold text-slate-700 mb-2 tracking-wide">REGION<span className="text-red-500">*</span></label>
                         <Select 
                           value={formData.regionCode} 
-                          onChange={(val) => handleChange({ target: { name: 'regionCode', value: val } } as any)} 
+                          onChange={(val) => handleChange({ target: { name: 'regionCode', value: val } })} 
                           options={regions.map(r => ({ 
                             value: r.psgcCode, 
                             label: r.name === 'National Capital Region' ? 'National Capital Region (Metro Manila)' : r.name 
@@ -574,7 +581,7 @@ export default function Distributors() {
                           <label className="text-sm font-bold text-slate-700 mb-2 tracking-wide">PROVINCE<span className="text-red-500">*</span></label>
                           <Select 
                             value={formData.provinceCode} 
-                            onChange={(val) => handleChange({ target: { name: 'provinceCode', value: val } } as any)} 
+                            onChange={(val) => handleChange({ target: { name: 'provinceCode', value: val } })} 
                             options={provinces.map(p => ({ value: p.psgcCode, label: p.name }))}
                             placeholder="Select Province"
                             disabled={!formData.regionCode}
@@ -586,7 +593,7 @@ export default function Distributors() {
                         <label className="text-sm font-bold text-slate-700 mb-2 tracking-wide">CITY / MUNICIPALITY<span className="text-red-500">*</span></label>
                         <Select 
                           value={formData.cityCode} 
-                          onChange={(val) => handleChange({ target: { name: 'cityCode', value: val } } as any)} 
+                          onChange={(val) => handleChange({ target: { name: 'cityCode', value: val } })} 
                           options={cities.map(c => ({ value: c.psgcCode, label: c.name }))}
                           placeholder="Select City"
                           disabled={!formData.regionCode || (provinces.length > 0 && !formData.provinceCode)}
@@ -599,7 +606,7 @@ export default function Distributors() {
                         </label>
                         <Select 
                           value={formData.barangayCode} 
-                          onChange={(val) => handleChange({ target: { name: 'barangayCode', value: val } } as any)} 
+                          onChange={(val) => handleChange({ target: { name: 'barangayCode', value: val } })} 
                           options={barangays.map(b => ({ value: b.psgcCode, label: b.name }))}
                           placeholder={barangays.length > 0 ? "Select Barangay" : "No Barangays Available"}
                           disabled={!formData.cityCode || barangays.length === 0}

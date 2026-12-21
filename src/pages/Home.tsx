@@ -1,7 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronRight, Quote, ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import { ChevronRight, Quote, ArrowLeft, ArrowRight, ClipboardList, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRODUCTS } from '../data/products';
+import { ProductCard } from '../components/ProductCard';
+import { ProductPhoto } from '../components/ProductPhoto';
+import { RequestQuoteButton } from '../components/RequestQuoteButton';
+import { SearchBar } from '../components/SearchBar';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { BESTSELLERS, CATEGORIES as ALL_CATEGORIES, categoryName, findPhoto, photoAlt, productsIn } from '../lib/catalog';
 
 const CHAIR_VARIANTS = [
   { name: 'Black', src: '/images/Chairs/Chairs/Rattan Chair 890/890 black.webp' },
@@ -13,82 +18,36 @@ const MEGA_BUNNY_VARIANTS = [
   { name: 'Brown', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Brown.webp' },
   { name: 'Blue', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Blue.webp' },
   { name: 'Green', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA green.webp' },
-  { name: 'Mocha', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Pink.webp' },
-  { name: 'White', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA White.webp' }
+  { name: 'Mocha', src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Pink.webp' }
 ];
 
-const categoryMap = [
-  { id: 'dish-cabinets', name: 'Dish Cabinets' },
-  { id: 'drawers', name: 'Drawers' },
-  { id: 'storage-box', name: 'Storage Box' },
-  { id: 'chairs', name: 'Chairs' },
-  { id: 'tables', name: 'Tables' },
-];
+const CATEGORY_PHOTOS: Record<string, string> = {
+  chairs: '/images/Chairs/Chairs/Rattan Chair 890/890 brown.webp',
+  tables: '/images/Tables/Tables/8824/8824 beige.webp',
+};
 
-const CATEGORIES = categoryMap.map(cat => {
-  let src = PRODUCTS.find(p => p.category === cat.id)?.mainImage || '';
-  if (cat.id === 'chairs') src = '/images/Chairs/Chairs/Rattan Chair 890/890 brown.webp';
-  if (cat.id === 'tables') src = '/images/Tables/Tables/8824/8824 beige.webp';
-  
-  return {
-    id: cat.id,
-    name: cat.name,
-    src,
-  };
-});
+const CATEGORY_ORDER = ['dish-cabinets', 'drawers', 'storage-box', 'chairs', 'tables', 'basins', 'others'];
 
-const BESTSELLERS = [
-  {
-    number: "01",
-    img: "/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Brown.webp",
-    name: "Mega Bunny 3L",
-    category: "Drawers",
-    productId: "drawers-mega-bunny-3l",
-    offset: false
-  },
-  {
-    number: "02",
-    img: "/images/Chairs/Chairs/Rattan Chair 890/890 brown.webp",
-    name: "Rattan Chair",
-    category: "Chairs",
-    productId: "chairs-rattan-chair-890",
-    offset: true
-  },
-  {
-    number: "03",
-    img: "/images/Dish Cabinet/Dish Cabinet/8000/8000 blue3.webp",
-    name: "Dish Cabinet",
-    category: "Dish Cabinets",
-    productId: "dish-cabinets-8000",
-    offset: false
-  },
-  {
-    number: "04",
-    img: "/images/Storage Box/Storage Box/Transparent/111-L transblue.webp",
-    name: "Storage Box Transparent",
-    category: "Storage Box",
-    productId: "storage-box-transparent",
-    offset: true
-  },
-  {
-    number: "05",
-    img: "/images/Tables/Tables/8824/8824 white.webp",
-    name: "Rectangular Table",
-    category: "Tables",
-    productId: "tables-8824",
-    offset: false
-  },
-  {
-    number: "06",
-    img: "/images/Drawers & Cabinets/Drawers and Cabinets/Golden Bunny 8828/8828 Goden Bunny Blue.webp",
-    name: "Golden Bunny",
-    category: "Drawers",
-    productId: "drawers-golden-bunny-8828",
-    offset: true
-  }
-];
+const CATEGORIES = [...ALL_CATEGORIES]
+  .sort((a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id))
+  .map(({ id, name }) => ({ id, name, src: CATEGORY_PHOTOS[id] ?? productsIn(id)[0].mainImage }));
+
+const FEATURED_DRAWERS = ['drawers-golden-bunny-8828', 'drawers-lucky-charm-5088'];
+const MORE_DRAWERS = productsIn('drawers')
+  .sort((a, b) => Number(FEATURED_DRAWERS.includes(b.id)) - Number(FEATURED_DRAWERS.includes(a.id)))
+  .slice(0, 4);
+
+const CHAIR_CARD_COLORS = ['Green', 'White', 'Beige', 'Orange'];
+const MORE_CHAIRS = productsIn('chairs')
+  .filter((p) => !p.id.includes('diamond-stool'))
+  .slice(0, 4);
 
 export default function Home() {
+  usePageMeta({
+    title: 'Plastic Furniture & Houseware Manufacturer, Philippines',
+    description: 'Making Filipino homes happy since 1996. Factory-direct plastic chairs, tables, drawers, cabinets and storage boxes for resellers and bulk buyers in the Philippines.',
+  });
+
   const [selectedVariant, setSelectedVariant] = useState(CHAIR_VARIANTS[0]);
   const [selectedMegaBunny, setSelectedMegaBunny] = useState(MEGA_BUNNY_VARIANTS[0]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
@@ -188,56 +147,46 @@ export default function Home() {
 
   return (
     <div className="flex flex-col w-full bg-background">
-      <section 
-        className="relative w-full min-h-[90vh] bg-cover bg-center -mt-20 pt-32 pb-16 flex items-center" 
-        style={{ backgroundImage: "url('/images/banners/banner1.webp')" }}
-      >
+      {/* On md+ the bottom padding reserves room for the BUNNY lettering, so the two never overlap */}
+      <section className="relative w-full min-h-[90vh] -mt-20 pt-32 pb-28 md:pb-[calc(min(13rem,20vh)*0.8+3.5vw+1.5rem)] flex items-center">
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner1-portrait.webp" />
+          <img
+            src="/images/banners/banner1.webp"
+            srcSet="/images/banners/banner1-1280.webp 1280w, /images/banners/banner1.webp 1920w"
+            sizes="100vw"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </picture>
         <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
-        
-        {/* Mobile Hero (BUNNY text above search bar) */}
-        <div className="flex flex-col md:hidden items-center justify-center w-full max-w-xl mx-auto px-6 z-20 -mt-10 text-center">
-          <h1 className="text-[4.5rem] sm:text-[6.5rem] leading-[0.85] font-logo text-background tracking-wide text-center mb-4 drop-shadow-md">
-            BUNNY
-          </h1>
-          <h2 className="text-background text-lg font-sans mb-6 font-bold text-center drop-shadow-md">
-            What's on your mind today?
-          </h2>
-          <div className="relative flex items-center w-full h-14 rounded-full focus-within:shadow-xl bg-white overflow-hidden shadow-lg ring-2 ring-transparent hover:ring-[#1A1A1A] transition-all duration-300">
-            <div className="grid place-items-center h-full w-16 text-gray-300">
-              <Search className="w-5 h-5 text-slate-400" />
-            </div>
-            <input
-              className="peer h-full w-full outline-none text-sm text-gray-700 pr-6 font-medium"
-              type="text"
-              id="search-mobile"
-              placeholder="Search for furniture, collections..." 
-            />
-          </div>
-        </div>
 
-        {/* Desktop & Tablet Hero (Centered Search Bar) */}
-        <div className="hidden md:flex flex-col items-center justify-center w-full max-w-xl mx-auto px-6 z-20 -mt-20 text-center">
-          <h2 className="text-background text-2xl font-sans mb-6 font-bold text-center drop-shadow-md">
-            What's on your mind today?
-          </h2>
-          <div className="relative flex items-center w-full h-16 rounded-full focus-within:shadow-xl bg-white overflow-hidden shadow-lg ring-2 ring-transparent hover:ring-[#1A1A1A] transition-all duration-300">
-            <div className="grid place-items-center h-full w-16 text-gray-300">
-              <Search className="w-5 h-5 text-slate-400" />
-            </div>
-            <input
-              className="peer h-full w-full outline-none text-base text-gray-700 pr-6 font-medium"
-              type="text"
-              id="search-desktop"
-              placeholder="Search for furniture, collections..." 
-            />
+        <div className="relative flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6 z-30 text-center text-background">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl leading-[0.95] font-logo tracking-wide mb-4 drop-shadow-md">
+            Making Filipino Homes Happy <span className="block">Since 1996</span>
+          </h1>
+          <p className="text-base md:text-lg font-bold mb-6 max-w-xl drop-shadow-md">
+            Durable plastic houseware, made in the Philippines. Factory-direct for resellers and bulk buyers.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto mb-6 md:mb-8">
+            <Link to="/resellers" className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-primary border-2 border-primary text-white font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-[#1A1A1A] hover:border-[#1A1A1A] transition-colors">
+              Become a Reseller
+            </Link>
+            <RequestQuoteButton className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white border-2 border-white text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-[#1A1A1A] hover:border-[#1A1A1A] hover:text-white transition-colors cursor-pointer">
+              Request a Quote
+            </RequestQuoteButton>
+          </div>
+          <div className="w-full max-w-xl">
+            <SearchBar />
           </div>
         </div>
 
         {/* Desktop & Tablet Big BUNNY Text at Bottom of Hero (Behind the Wave) */}
-        <div className="hidden md:flex absolute bottom-0 left-0 w-full flex-col items-center justify-center z-15 translate-y-[-5%] pointer-events-none">
-          <h1 className="text-[9rem] md:text-[13rem] leading-[0.8] font-logo text-background tracking-wide text-center drop-shadow-md">
+        <div aria-hidden className="hidden md:flex absolute bottom-0 left-0 w-full flex-col items-center justify-center z-15 -translate-y-[3.5vw] pointer-events-none">
+          <span className="text-[min(13rem,20vh)] leading-[0.8] font-logo text-background tracking-wide text-center drop-shadow-md">
             BUNNY
-          </h1>
+          </span>
         </div>
 
         {/* WAVY SVG BOTTOM CUTOUT */}
@@ -261,16 +210,16 @@ export default function Home() {
                 const idx = Math.min(CATEGORIES.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.45))));
                 setCatScrollIdx(idx);
               }}
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-3 sm:gap-4 md:gap-8 w-full md:grid md:grid-cols-3 lg:grid-cols-5 pb-4 px-1 -mx-1"
+              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-3 sm:gap-4 md:gap-8 w-full md:flex-wrap md:justify-center pb-4 px-1 -mx-1"
             >
               {CATEGORIES.map((cat, idx) => (
                 <Link 
                   to={`/products?category=${cat.id}`} 
                   key={idx} 
-                  className="w-[43vw] sm:w-[45vw] md:w-auto shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
+                  className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-6rem)/4)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
                   <div className="w-full h-32 sm:h-36 md:h-48 flex items-center justify-center p-1 sm:p-2 md:p-3 mb-2 md:mb-4 transition-transform duration-500 group-hover:-translate-y-2">
-                    <img loading="lazy" src={cat.src} alt={cat.name} className="max-w-full max-h-full w-auto h-auto object-contain mix-blend-multiply drop-shadow-sm" />
+                    <ProductPhoto loading="lazy" src={cat.src} alt={cat.name} className="max-w-full max-h-full w-auto h-auto object-contain mix-blend-multiply drop-shadow-sm" />
                   </div>
                   <h4 className="text-base sm:text-lg md:text-2xl font-logo tracking-wider text-center text-[#1A1A1A] group-hover:text-primary transition-colors">{cat.name}</h4>
                 </Link>
@@ -301,6 +250,33 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Resellers & Bulk Orders */}
+          <div className="container mx-auto px-6 md:px-12 xl:px-24 relative z-10 pb-12 md:pb-20">
+            <h2 className="text-4xl md:text-5xl font-logo uppercase text-center text-[#1A1A1A] mb-8 md:mb-12 tracking-widest">
+              Buy Direct from the Factory
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 max-w-5xl mx-auto">
+              <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-sm flex flex-col items-start">
+                <Store className="w-10 h-10 text-primary mb-5" aria-hidden />
+                <h3 className="text-3xl md:text-4xl font-logo tracking-wide text-[#1A1A1A] mb-3">Become a Reseller</h3>
+                <p className="text-slate-600 leading-relaxed mb-8">For stores and online sellers who will order regularly.</p>
+                <Link to="/resellers" className="mt-auto inline-flex items-center justify-center whitespace-nowrap px-6 sm:px-8 py-3 border-2 border-primary bg-primary rounded-full text-white font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-[#1A1A1A] hover:border-[#1A1A1A] transition-colors group">
+                  Apply as Reseller
+                  <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+              <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-sm flex flex-col items-start">
+                <ClipboardList className="w-10 h-10 text-primary mb-5" aria-hidden />
+                <h3 className="text-3xl md:text-4xl font-logo tracking-wide text-[#1A1A1A] mb-3">Bulk & Wholesale Orders</h3>
+                <p className="text-slate-600 leading-relaxed mb-8">For one-time big orders: schools, restaurants, karinderya, events, offices, LGUs.</p>
+                <RequestQuoteButton className="mt-auto inline-flex items-center justify-center whitespace-nowrap px-6 sm:px-8 py-3 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group cursor-pointer">
+                  Request a Quote
+                  <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
+                </RequestQuoteButton>
+              </div>
+            </div>
+          </div>
+
           {/* Scattered Polaroid Gallery - Brought slightly lower on mobile */}
           <div className="w-full relative pt-14 sm:pt-16 -mb-1 sm:-mb-4 translate-y-3 sm:translate-y-0 flex justify-center items-center -space-x-6 sm:-space-x-10 md:-space-x-14 lg:-space-x-20 z-10">
             {[
@@ -308,14 +284,14 @@ export default function Home() {
               { src: '/images/Storage Box/Storage Box/Black/111-L black.webp', rotate: 'rotate-6', translateY: '-translate-y-2 md:-translate-y-4', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
               { src: '/images/Drawers & Cabinets/Drawers and Cabinets/Mega Bunny 3L/MEGA Brown.webp', rotate: 'rotate-0', translateY: '-translate-y-8 md:-translate-y-12', zIndex: 'z-50', widthClass: 'w-32 sm:w-48 md:w-64 lg:w-80' },
               { src: '/images/Dish Cabinet/Dish Cabinet/8000/8000 blue3.webp', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
-              { src: '/images/Tables/Tables/1011 Bingo Rattan Table/1011 beige.webp', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
+              { src: '/images/Tables/Tables/1011 Bingo Rattan Table/1011 brown.webp', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
             ].map((item, index) => (
               <div 
                 key={index}
                 className={`${item.widthClass} bg-white p-1.5 sm:p-2 md:p-3 pb-6 sm:pb-8 md:pb-12 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
               >
                 <div className="w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
-                  <img loading="lazy" src={item.src} alt={`Gallery ${index}`} className="w-[90%] h-auto object-contain drop-shadow-sm" />
+                  <img loading="lazy" src={item.src} alt="" className="w-[90%] h-auto object-contain drop-shadow-sm" />
                 </div>
               </div>
             ))}
@@ -361,25 +337,25 @@ export default function Home() {
           >
             {BESTSELLERS.map((item, idx) => (
               <Link 
-                to={`/products/${item.productId}`}
+                to={`/products/${item.id}`}
                 key={idx} 
                 className="w-[80vw] sm:w-[320px] shrink-0 snap-center snap-always flex flex-col cursor-pointer group"
               >
                 {/* External Number */}
-                <span className="text-2xl font-logo text-white mb-3 ml-4">{item.number}</span>
+                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % BESTSELLERS.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
                 <div className="w-full bg-white rounded-[2.5rem] p-4 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-slate-200">
                   
                   {/* Image Container */}
-                  <div className="w-full bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <img loading="lazy" src={item.img} alt={item.name} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
+                    <img loading="lazy" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   
                   {/* Text Container */}
                   <div className="w-full flex flex-col items-start px-2 pb-2">
-                    <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase line-clamp-1">{item.name}</h3>
-                    <p className="text-xs md:text-sm text-slate-400 capitalize">{item.category}</p>
+                    <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase leading-tight">{item.name}</h3>
+                    <p className="text-xs md:text-sm text-slate-500">{categoryName(item.category)}</p>
                     <div className="w-full mt-4">
                       <div className="w-full bg-transparent border-2 border-[#1A1A1A] text-[#1A1A1A] py-2.5 rounded-full font-bold uppercase tracking-widest text-xs group-hover:bg-primary group-hover:border-primary group-hover:text-white transition-colors flex items-center justify-center gap-2">
                         View Details
@@ -416,28 +392,28 @@ export default function Home() {
           >
             {[...BESTSELLERS, ...BESTSELLERS].map((item, idx) => (
               <Link 
-                to={`/products/${item.productId}`}
+                to={`/products/${item.id}`}
                 key={idx} 
-                className={`w-[320px] shrink-0 flex flex-col cursor-pointer group ${item.offset ? 'mt-16 md:mt-24' : ''}`}
+                className={`w-[320px] shrink-0 flex flex-col cursor-pointer group ${(idx % BESTSELLERS.length) % 2 === 1 ? 'mt-16 md:mt-24' : ''}`}
               >
                 {/* External Number */}
-                <span className="text-2xl font-logo text-white mb-3 ml-4">{item.number}</span>
+                <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % BESTSELLERS.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
                 <div className="w-full bg-white rounded-[2.5rem] p-5 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-[#1A1A1A] group-hover:scale-105">
                   
                   {/* Image Container */}
-                  <div className="w-full bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <img loading="lazy" src={item.img} alt={item.name} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
+                    <img loading="lazy" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   
                   {/* Text Container */}
                   <div className="w-full flex flex-col items-start px-2 pb-2">
-                    <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase line-clamp-1">{item.name}</h3>
-                    <p className="text-xs md:text-sm text-slate-400 capitalize">{item.category}</p>
+                    <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase leading-tight">{item.name}</h3>
+                    <p className="text-xs md:text-sm text-slate-500">{categoryName(item.category)}</p>
                     <div className="w-full mt-4">
                       <div className="w-full bg-[#1A1A1A] text-white py-3 rounded-full font-bold uppercase tracking-widest text-xs group-hover:bg-primary transition-colors flex items-center justify-center gap-2">
-                        ADD TO CART
+                        ADD TO QUOTE
                       </div>
                     </div>
                   </div>
@@ -485,8 +461,7 @@ export default function Home() {
                 {MEGA_BUNNY_VARIANTS.slice(0, 2).map((variant) => {
                   const isSelected = selectedMegaBunny.name === variant.name;
                   const bgClass = variant.name === 'Blue' ? 'bg-[#3B82F6]' 
-                                : variant.name === 'Brown' ? 'bg-[#8B4513]'
-                                : 'bg-[#F8F9FA]';
+                                : 'bg-[#8B4513]';
                   return (
                     <button
                       key={variant.name}
@@ -506,22 +481,21 @@ export default function Home() {
                 </Link>
               </div>
 
-              {/* Desktop View: All 5 Colors */}
+              {/* Desktop View: All Colors */}
               <div className="hidden sm:flex flex-wrap gap-3 md:gap-4">
                 {MEGA_BUNNY_VARIANTS.map((variant) => {
                   const isSelected = selectedMegaBunny.name === variant.name;
                   const bgClass = variant.name === 'Blue' ? 'bg-[#3B82F6]' 
                                 : variant.name === 'Green' ? 'bg-[#84CC16]' 
                                 : variant.name === 'Mocha' ? 'bg-[#967969]'
-                                : variant.name === 'Brown' ? 'bg-[#8B4513]'
-                                : 'bg-[#F8F9FA]';
+                                : 'bg-[#8B4513]';
                   return (
                     <button
                       key={variant.name}
                       onClick={() => setSelectedMegaBunny(variant)}
                       className={`flex items-center gap-2.5 md:gap-3 px-5 md:px-6 py-2 md:py-2.5 rounded-full border-2 transition-all bg-white text-[#1A1A1A] font-medium text-sm md:text-base cursor-pointer ${isSelected ? 'border-primary shadow-sm scale-105' : 'border-slate-100 hover:border-slate-200 hover:scale-105'}`}
                     >
-                      <span className={`w-4 h-4 md:w-5 md:h-5 rounded-full ${bgClass} ${variant.name === 'White' ? 'border border-gray-200' : ''}`}></span>
+                      <span className={`w-4 h-4 md:w-5 md:h-5 rounded-full ${bgClass}`}></span>
                       {variant.name}
                     </button>
                   );
@@ -544,9 +518,9 @@ export default function Home() {
 
       <section className="my-4 sm:my-12 md:my-24 py-6 sm:py-10 md:py-16 container mx-auto px-6 md:px-12 xl:px-24 bg-background">
         <div className="flex flex-col items-center mb-8 sm:mb-12 text-center">
-          <h2 className="text-4xl md:text-5xl font-logo text-[#1A1A1A] mb-4">Explore More Drawers</h2>
+          <h2 className="text-4xl md:text-5xl font-logo text-[#1A1A1A] mb-4">Explore More Drawers & Cabinets</h2>
           <p className="text-slate-600 max-w-2xl mx-auto text-sm md:text-base">
-            Discover our wide range of durable, stylish, and comfortable drawers perfect for any setting.
+            Discover our wide range of durable and stylish drawers and cabinets perfect for any setting.
           </p>
         </div>
         
@@ -558,33 +532,7 @@ export default function Home() {
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
         >
-          {[
-            ...PRODUCTS.filter(p => p.id === 'drawers-golden-bunny-8828' || p.id === 'drawers-lucky-charm-5088'),
-            ...PRODUCTS.filter(p => p.category === 'drawers' && p.id !== 'drawers-golden-bunny-8828' && p.id !== 'drawers-lucky-charm-5088').slice(0, 2)
-          ].map((product) => {
-            const displayImage = product.mainImage;
-            return (
-            <Link key={product.id} to={`/products/${product.id}`} className="group w-[82vw] sm:w-auto shrink-0 snap-center snap-always bg-white rounded-[2.5rem] p-4 flex flex-col items-center overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent hover:border-primary">
-              <div className="w-full bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                <img 
-                  src={displayImage} 
-                  alt={product.name} 
-                  className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" 
-                />
-              </div>
-              <div className="w-full flex flex-col items-start px-2 pb-2">
-                <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase line-clamp-1">{product.name}</h3>
-                {product.code && <p className="text-xs md:text-sm font-bold text-slate-500 uppercase tracking-widest mb-1">{product.code}</p>}
-                <p className="text-xs md:text-sm text-slate-400 capitalize">{product.category}</p>
-                <div className="w-full overflow-hidden transition-all duration-300 ease-in-out max-h-0 opacity-0 mt-0 group-hover:max-h-16 group-hover:opacity-100 group-hover:mt-4">
-                  <div className="w-full bg-transparent border-2 border-[#1A1A1A] text-[#1A1A1A] py-2.5 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:border-primary hover:text-white transition-colors flex items-center justify-center gap-2 group/btn">
-                    View Details
-                    <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </div>
-            </Link>
-          )})}
+          {MORE_DRAWERS.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
 
         <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
@@ -602,13 +550,13 @@ export default function Home() {
         </div>
         <div className="flex justify-center mt-8 sm:mt-12">
           <Link to="/products?category=drawers" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
-            View All Drawers
+            View All Drawers & Cabinets
             <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>
 
-      <section className="py-8 sm:py-16 md:py-24 bg-background">
+      <section className="py-8 sm:py-16 md:py-24 bg-background overflow-x-clip">
         <div className="container mx-auto px-6 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           
           <div className="relative w-full aspect-square flex items-center justify-center my-6 lg:my-0">
@@ -641,14 +589,16 @@ export default function Home() {
               const isSelected = selectedVariant.name === variant.name;
               
               return (
-                <div 
+                <button
+                  type="button"
+                  aria-label={`Show ${variant.name}`}
                   key={variant.name}
                   className={`absolute w-[20%] aspect-square -translate-x-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center transition-all duration-300 rounded-full border-[3px] bg-white z-30 ${isSelected ? 'border-primary shadow-xl scale-110' : 'border-[#1A1A1A] shadow-md hover:scale-105'}`}
                   style={{ left: pos.left, top: pos.top }}
                   onClick={() => setSelectedVariant(variant)}
                 >
                   <img loading="lazy" src={variant.src} alt={variant.name} className="w-[110%] max-w-none h-auto object-contain drop-shadow-sm transition-transform duration-300" />
-                </div>
+                </button>
               );
             })}
           </div>
@@ -687,31 +637,9 @@ export default function Home() {
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
         >
-          {PRODUCTS.filter(p => p.category === 'chairs' && p.id !== 'chairs-198-diamond-stool').slice(0, 4).map((product, idx) => {
-            const colors = ['green', 'white', 'beige', 'orange'];
-            const displayImage = product.images.find(img => img.toLowerCase().includes(colors[idx])) || product.mainImage;
-            return (
-            <Link key={product.id} to={`/products/${product.id}`} className="group w-[82vw] sm:w-auto shrink-0 snap-center snap-always bg-white rounded-[2.5rem] p-4 flex flex-col items-center overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent hover:border-primary">
-              <div className="w-full bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                <img 
-                  src={displayImage} 
-                  alt={product.name} 
-                  className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" 
-                />
-              </div>
-              <div className="w-full flex flex-col items-start px-2 pb-2">
-                <h3 className="text-xl md:text-2xl font-logo tracking-widest text-[#1A1A1A] mb-1 uppercase line-clamp-1">{product.name}</h3>
-                  {product.code && <p className="text-xs md:text-sm font-bold text-slate-500 uppercase tracking-widest mb-1">{product.code}</p>}
-                  <p className="text-xs md:text-sm text-slate-400 capitalize">{product.category}</p>
-                <div className="w-full overflow-hidden transition-all duration-300 ease-in-out max-h-0 opacity-0 mt-0 group-hover:max-h-16 group-hover:opacity-100 group-hover:mt-4">
-                  <button className="w-full bg-transparent border-2 border-[#1A1A1A] text-[#1A1A1A] py-2.5 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:border-primary hover:text-white transition-colors flex items-center justify-center gap-2 group/btn">
-                    View Details
-                    <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </div>
-            </Link>
-          )})}
+          {MORE_CHAIRS.map((product, idx) => (
+            <ProductCard key={product.id} product={product} image={findPhoto(product, CHAIR_CARD_COLORS[idx])} />
+          ))}
         </div>
 
         <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
@@ -729,7 +657,7 @@ export default function Home() {
         </div>
 
         <div className="flex justify-center mt-12">
-          <Link to="/products" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
+          <Link to="/products?category=chairs" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
             View All Chairs
             <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -782,6 +710,7 @@ export default function Home() {
             <div className="flex gap-2">
               <button 
                 onClick={() => scrollTestimonials('left')}
+                aria-label="Previous testimonial"
                 disabled={activeTestimonial === 0}
                 className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-white text-primary rounded-full transition-colors ${activeTestimonial === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-100'}`}
               >
@@ -789,6 +718,7 @@ export default function Home() {
               </button>
               <button 
                 onClick={() => scrollTestimonials('right')}
+                aria-label="Next testimonial"
                 disabled={activeTestimonial === testimonials.length - 1}
                 className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-white text-primary rounded-full transition-colors ${activeTestimonial === testimonials.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-100'}`}
               >

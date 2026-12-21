@@ -1,21 +1,50 @@
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { ProductPhoto } from '../components/ProductPhoto';
+import { SearchBar } from '../components/SearchBar';
 import { COLOR_MAP } from '../constants/colors';
+import { CONTACT } from '../constants/site';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { CATEGORIES, findPhoto, photoAlt, productsIn, searchProducts } from '../lib/catalog';
+
+const CATEGORY_ICONS: Record<string, string> = {
+  'storage-box': 'https://img.icons8.com/ios/50/box--v1.webp',
+  'chairs': 'https://img.icons8.com/ios/50/chair.webp',
+  'dish-cabinets': 'https://img.icons8.com/ios/50/meal.webp',
+  'drawers': 'https://img.icons8.com/ios/50/bureau.webp',
+  'tables': 'https://img.icons8.com/ios/50/table.webp',
+  'basins': 'https://img.icons8.com/ios/50/sink.webp',
+  'others': 'https://img.icons8.com/ios/50/more.webp',
+};
 
 export default function ProductsHub() {
-  const [searchParams] = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || 'chairs');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedColor, setSelectedColor] = useState('All Colors');
   const [isColorDropdownOpen, setIsColorDropdownOpen] = useState(false);
   const [sortBy, setSortBy] = useState<'A-Z' | 'Z-A'>('A-Z');
   const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
-  const categoryProducts = PRODUCTS.filter(p => p.category === activeCategory);
-  const availableColors = ['All Colors', ...new Set(categoryProducts.flatMap(p => p.colors || []))].filter(c => c.toLowerCase() !== 'platinum').sort();
-  const filteredProducts = categoryProducts
-    .filter(p => selectedColor === 'All Colors' || p.colors?.includes(selectedColor))
+  // The address decides what is shown, so links, the back button and sharing all work
+  const query = searchParams.get('q')?.trim() ?? '';
+  const category = CATEGORIES.find(c => c.id === searchParams.get('category'))
+    ?? CATEGORIES.find(c => c.id === 'chairs')
+    ?? CATEGORIES[0];
+
+  usePageMeta(query
+    ? { title: `Search: ${query}`, description: `Bunny products matching "${query}".`, noindex: true }
+    : {
+        title: `Plastic ${category.name} Philippines: Wholesale & Bulk`,
+        description: `Factory-direct plastic ${category.name.toLowerCase()} from Bunny, a Philippine manufacturer since 1996. See sizes and colors, and request a wholesale or bulk quote.`,
+        path: `/products?category=${category.id}`,
+      });
+
+  const listedProducts = query ? searchProducts(query) : productsIn(category.id);
+  const availableColors = ['All Colors', ...[...new Set(listedProducts.flatMap(p => p.colors))].sort()];
+  // The chosen color may not exist in a newly opened category or search
+  const activeColor = availableColors.includes(selectedColor) ? selectedColor : 'All Colors';
+  const filteredProducts = listedProducts
+    .filter(p => activeColor === 'All Colors' || p.colors.includes(activeColor))
     .sort((a, b) => sortBy === 'A-Z' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
 
   return (
@@ -24,24 +53,25 @@ export default function ProductsHub() {
       
       {/* Hero Section */}
       <section 
-        className="relative w-full min-h-[50vh] md:min-h-[60vh] bg-cover bg-center flex flex-col items-center justify-center pt-20 -mt-20" 
-        style={{ backgroundImage: "url('/images/banners/banner2.webp')" }}
+        className="relative w-full min-h-[50vh] md:min-h-[60vh] flex flex-col items-center justify-center pt-20 -mt-20"
       >
-        <div className="flex flex-col items-center z-30 w-full text-center mt-10">
-          <h2 className="text-[4.5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] font-logo text-white tracking-wide -mb-4 md:-mb-10 relative z-0">BUNNY</h2>
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner2-portrait.webp" />
+          <img
+            src="/images/banners/banner2.webp"
+            srcSet="/images/banners/banner2-1280.webp 1280w, /images/banners/banner2.webp 1920w"
+            sizes="100vw"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </picture>
+        {/* Above the sticky category bar, so search results are not covered by it */}
+        <div className="flex flex-col items-center relative z-45 w-full text-center mt-10">
+          <div aria-hidden className="text-[4.5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] font-logo text-white tracking-wide -mb-4 md:-mb-10 relative z-0">BUNNY</div>
           
           <div className="w-full max-w-xl px-6 relative z-10">
-            <div className="relative flex items-center w-full h-14 md:h-16 rounded-full focus-within:shadow-xl bg-white overflow-hidden shadow-lg ring-2 ring-transparent hover:ring-[#1A1A1A] transition-all duration-300">
-              <div className="grid place-items-center h-full w-16 text-gray-300">
-                <Search className="w-5 h-5 text-slate-400" />
-              </div>
-              <input
-                className="peer h-full w-full outline-none text-sm md:text-base text-gray-700 pr-6 font-medium"
-                type="text"
-                id="search"
-                placeholder="Search for furniture, collections..." 
-              />
-            </div>
+            <SearchBar key={query} initialQuery={query} />
           </div>
         </div>
       </section>
@@ -50,26 +80,25 @@ export default function ProductsHub() {
       <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none sticky top-20 z-40 bg-white/95 backdrop-blur-md">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-start md:justify-center gap-6 md:gap-12 overflow-x-auto scrollbar-none pb-2 px-2">
-            {[
-              { id: 'storage-box', name: 'Storage Box', icon: 'https://img.icons8.com/ios/50/box--v1.webp' },
-              { id: 'chairs', name: 'Chairs', icon: 'https://img.icons8.com/ios/50/chair.webp' },
-              { id: 'dish-cabinets', name: 'Dish Cabinets', icon: 'https://img.icons8.com/ios/50/meal.webp' },
-              { id: 'drawers', name: 'Drawers', icon: 'https://img.icons8.com/ios/50/bureau.webp' },
-              { id: 'tables', name: 'Tables', icon: 'https://img.icons8.com/ios/50/table.webp' }
-            ].map((cat) => {
-              const isActive = activeCategory === cat.id;
+            {CATEGORIES.map((cat) => {
+              const isActive = !query && category.id === cat.id;
               return (
-                <button 
+                <button
                   key={cat.id}
-                  onClick={() => { setActiveCategory(cat.id); setSelectedColor('All Colors'); }}
-                  className={`shrink-0 flex flex-col items-center justify-center pb-3 border-b-2 transition-all duration-300 group ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A] scale-105' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                  onClick={() => { setSearchParams({ category: cat.id }, { preventScrollReset: true }); setSelectedColor('All Colors'); }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`shrink-0 flex flex-col items-center justify-center pb-3 border-b-2 transition-all duration-300 group cursor-pointer ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A] scale-105' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
                 >
-                  <img 
-                    src={cat.icon} 
-                    alt={cat.name} 
-                    className="w-7 h-7 md:w-8 md:h-8 mb-2 transition-all duration-300" 
-                    style={{ filter: isActive ? 'brightness(0) opacity(1)' : 'brightness(0) opacity(0.5)' }} 
-                  />
+                  {CATEGORY_ICONS[cat.id] && (
+                    <img
+                      src={CATEGORY_ICONS[cat.id]}
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="w-7 h-7 md:w-8 md:h-8 mb-2 transition-all duration-300"
+                      style={{ filter: isActive ? 'brightness(0) opacity(1)' : 'brightness(0) opacity(0.5)' }}
+                    />
+                  )}
                   <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-center whitespace-nowrap">{cat.name}</span>
                 </button>
               );
@@ -86,14 +115,12 @@ export default function ProductsHub() {
         
         {/* Header row */}
         <div className="flex flex-col items-center justify-center mb-6 gap-2">
-          {activeCategory === 'storage-box' && <img src="https://img.icons8.com/ios/50/box--v1.webp" alt="Storage Box" className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />}
-          {activeCategory === 'chairs' && <img src="https://img.icons8.com/ios/50/chair.webp" alt="Chairs" className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />}
-          {activeCategory === 'dish-cabinets' && <img src="https://img.icons8.com/ios/50/meal.webp" alt="Dish Cabinets" className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />}
-          {activeCategory === 'drawers' && <img src="https://img.icons8.com/ios/50/bureau.webp" alt="Drawers" className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />}
-          {activeCategory === 'tables' && <img src="https://img.icons8.com/ios/50/table.webp" alt="Tables" className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />}
-          
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-logo tracking-widest text-[#1A1A1A] uppercase text-center mt-4">
-            {activeCategory.replace('-', ' ')}
+          {!query && CATEGORY_ICONS[category.id] && (
+            <img src={CATEGORY_ICONS[category.id]} alt="" width={64} height={64} className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />
+          )}
+
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-logo tracking-widest text-[#1A1A1A] uppercase text-center mt-4 wrap-anywhere">
+            {query ? `Results for “${query}”` : category.name}
           </h1>
         </div>
 
@@ -105,13 +132,15 @@ export default function ProductsHub() {
             
             {/* Color Filter */}
             <div className="flex items-center gap-2 relative">
-              <div 
+              <button
+                type="button"
+                aria-expanded={isColorDropdownOpen}
                 className="flex items-center gap-2 cursor-pointer group"
                 onClick={() => setIsColorDropdownOpen(!isColorDropdownOpen)}
               >
-                <span>{selectedColor === 'All Colors' ? 'Choose Colors' : `Color: ${selectedColor}`}</span>
+                <span>{activeColor === 'All Colors' ? 'Choose Colors' : `Color: ${activeColor}`}</span>
                 <ChevronDown className={`w-4 h-4 text-slate-400 group-hover:text-[#1A1A1A] transition-transform ${isColorDropdownOpen ? 'rotate-180' : ''}`} />
-              </div>
+              </button>
 
               {isColorDropdownOpen && (
                 <>
@@ -126,12 +155,12 @@ export default function ProductsHub() {
                             setSelectedColor(color);
                             setIsColorDropdownOpen(false);
                           }}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${selectedColor === color ? 'bg-slate-100 ring-1 ring-slate-200 shadow-sm' : 'bg-[#f4f5f7] hover:bg-slate-100 text-slate-700'}`}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${activeColor === color ? 'bg-slate-100 ring-1 ring-slate-200 shadow-sm' : 'bg-[#f4f5f7] hover:bg-slate-100 text-slate-700'}`}
                         >
                           {color !== 'All Colors' && (
                             <div 
                               className="w-3.5 h-3.5 rounded-full shadow-inner ring-1 ring-black/5" 
-                              style={{ backgroundColor: COLOR_MAP[color] || '#e5e7eb' }} 
+                              style={{ background: COLOR_MAP[color] || '#e5e7eb' }} 
                             />
                           )}
                           {color === 'All Colors' ? 'Any Colors' : color}
@@ -147,13 +176,15 @@ export default function ProductsHub() {
             
             {/* Sort Filter */}
             <div className="flex items-center gap-2 relative">
-              <div 
+              <button
+                type="button"
+                aria-expanded={isSortDropdownOpen}
                 className="flex items-center gap-2 cursor-pointer group"
                 onClick={() => setIsSortDropdownOpen(!isSortDropdownOpen)}
               >
                 <span className="text-[#1A1A1A]">Sort: Model ({sortBy})</span>
                 <ChevronDown className={`w-4 h-4 text-slate-400 group-hover:text-[#1A1A1A] transition-transform ${isSortDropdownOpen ? 'rotate-180' : ''}`} />
-              </div>
+              </button>
 
               {isSortDropdownOpen && (
                 <>
@@ -181,28 +212,36 @@ export default function ProductsHub() {
 
 
 
+        {filteredProducts.length === 0 && (
+          <p className="text-center text-lg">
+            No products found.{' '}
+            <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline">Message us</a>
+            {' '}and we'll help.
+          </p>
+        )}
+
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
           {filteredProducts.map(product => {
             const defaultImageIndex = product.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % (product.images.length || 1);
-            const randomDefaultImage = product.images.length > 0 ? product.images[defaultImageIndex] : product.mainImage;
+            const randomDefaultImage = product.images[defaultImageIndex]?.src ?? product.mainImage;
 
-            const displayImage = selectedColor === 'All Colors' 
-              ? randomDefaultImage 
-              : (product.images.find(img => img.toLowerCase().includes(selectedColor.toLowerCase())) || product.mainImage);
+            const displayImage = activeColor === 'All Colors'
+              ? randomDefaultImage
+              : (findPhoto(product, activeColor) ?? product.mainImage);
 
             return (
               <Link key={product.id} to={`/products/${product.id}`} className="group flex flex-col items-center cursor-pointer">
                 <div className="w-full h-52 md:h-60 mb-6 flex items-center justify-center p-3 bg-[#F8F9FA]/80 rounded-2xl border border-slate-100/50">
-                  <img 
+                  <ProductPhoto 
                     loading="lazy"
                     src={displayImage} 
-                    alt={product.name || product.code} 
+                    alt={photoAlt(product, displayImage)} 
                     className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-sm" 
                   />
                 </div>
-                <h3 className="text-xl md:text-2xl font-logo tracking-widest uppercase text-[#1A1A1A] group-hover:text-primary transition-colors mb-1 text-center">{product.name || product.code}</h3>
-                {product.code && <p className="text-sm font-bold text-slate-500 uppercase tracking-widest text-center">{product.code}</p>}
+                <h3 className="text-xl md:text-2xl font-logo tracking-widest uppercase text-[#1A1A1A] group-hover:text-primary transition-colors mb-1 text-center">{product.name}</h3>
+                {product.code && <p className="text-sm font-bold text-slate-500 text-center">Product Code: {product.code}</p>}
               </Link>
             );
           })}
@@ -214,7 +253,7 @@ export default function ProductsHub() {
   );
 }
 
-function ChevronDown(props: any) {
+function ChevronDown(props: ComponentProps<'svg'>) {
   return (
     <svg
       {...props}

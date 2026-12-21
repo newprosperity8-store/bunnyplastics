@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Client documents: this repo is public, never commit these
+*.docx
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+!.env.example
