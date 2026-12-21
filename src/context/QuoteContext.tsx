@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
 export interface QuoteItem {
@@ -27,25 +27,43 @@ const STORAGE_KEY = 'bunny-quote-list';
 function loadItems(): QuoteItem[] {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(saved) ? saved.filter((item) => item?.id && item?.name && item?.qty) : [];
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .filter((item) => item?.id && item?.name && item?.qty)
+      // Lists saved before photos moved to Supabase point to files that no longer exist
+      .map((item) => (item.image?.startsWith('/') ? { ...item, image: '' } : item));
   } catch {
     return []; // storage blocked or corrupted
   }
 }
 
+// Kept outside React: the server renders an empty list, and the browser then shows the saved one
+const EMPTY: QuoteItem[] = [];
+let savedItems: QuoteItem[] | undefined;
+const listeners = new Set<() => void>();
+
+const readItems = () => (savedItems ??= loadItems());
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+
+function setItems(change: (items: QuoteItem[]) => QuoteItem[]) {
+  savedItems = change(readItems());
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
+  } catch {
+    // storage blocked or full: the list still works for this visit
+  }
+  listeners.forEach((listener) => listener());
+}
+
 const QuoteContext = createContext<QuoteContextType | undefined>(undefined);
 
 export function QuoteProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<QuoteItem[]>(loadItems);
+  const items = useSyncExternalStore(subscribe, readItems, () => EMPTY);
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // storage blocked or full: the list still works for this visit
-    }
-  }, [items]);
 
   const quoteCount = items.reduce((total, item) => {
     if (typeof item.qty === 'number') return total + item.qty;

@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { CONTACT } from '../constants/site';
-import { searchProducts } from '../lib/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import { ProductPhoto } from './ProductPhoto';
 
 const MAX_SUGGESTIONS = 5;
@@ -14,6 +14,7 @@ export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
   const [activeIdx, setActiveIdx] = useState(-1);
   const listId = useId();
   const navigate = useNavigate();
+  const { searchProducts } = useCatalog();
 
   const trimmed = query.trim();
   const results = searchProducts(trimmed);
