@@ -7,7 +7,7 @@ import { QuoteProvider } from './context/QuoteContext';
 import { loadCatalog } from './lib/catalog.server';
 import './index.css';
 
-const SHARE_IMAGE = `${SITE_URL}/images/banners/share.jpg`;
+const SHARE_IMAGE = `${SITE_URL}/images/banners/share-logo.jpg`;
 
 const BUSINESS = {
   '@context': 'https://schema.org',
