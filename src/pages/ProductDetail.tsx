@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { data, Link } from 'react-router';
 import type { Route } from './+types/ProductDetail';
-import { ChevronLeft, ChevronRight, ClipboardPlus } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ClipboardPlus } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { Button } from '../components/ui/Button';
@@ -9,7 +9,7 @@ import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
 import { useCatalog } from '../context/CatalogContext';
 import { useQuote } from '../context/QuoteContext';
-import { findPhoto, formatDimensions, photoAlt, type Product } from '../lib/catalog';
+import { findPhoto, formatDimensions, photoAlt, type Product, type ProductSize } from '../lib/catalog';
 import { loadCatalog } from '../lib/catalog.server';
 import { pageMeta } from '../lib/meta';
 import { NotFoundMessage, notFoundMeta } from './NotFound';
@@ -168,15 +168,29 @@ function ProductView({ product }: { product: Product }) {
           <div className="mb-2">
              <span className="text-sm font-semibold text-slate-600">Bunny® · Since 1996</span>
           </div>
-          <h1 className="text-5xl md:text-6xl font-logo mb-4 text-[#1A1A1A] tracking-wide">{product.name}</h1>
-          
-          {(code || product.sizes.length > 0) && (
-            <div className="mb-8 flex flex-col gap-1 text-slate-600">
-              {code && <p><span className="font-semibold text-slate-800">Product Code:</span> {code}</p>}
-              {size && <p><span className="font-semibold text-slate-800">Dimensions:</span> {formatDimensions(size)}</p>}
-              {size?.capacity && <p><span className="font-semibold text-slate-800">Capacity:</span> {size.capacity}</p>}
-            </div>
-          )}
+          <h1 className="text-5xl md:text-6xl font-logo mb-6 text-[#1A1A1A] tracking-wide">{product.name}</h1>
+
+          <dl className="mb-8 grid grid-cols-[auto_1fr] gap-x-8 md:gap-x-12 gap-y-3 text-base md:text-lg">
+            {code && <SpecRow label="Product Code">{code}</SpecRow>}
+            {size && <SpecRow label="Dimensions">{formatDimensions(size)}</SpecRow>}
+            {size?.capacity && <SpecRow label="Capacity">{size.capacity}</SpecRow>}
+            <SpecRow label="Category">
+              <Link to={`/products?category=${product.category}`} className="hover:text-primary transition-colors">{category}</Link>
+            </SpecRow>
+          </dl>
+
+          <div className="mb-10 text-slate-600 text-base md:text-lg leading-relaxed flex flex-col gap-8">
+            {product.intro && <p>{product.intro}</p>}
+            {product.features.length > 0 && (
+              <div>
+                <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] mb-3">Key Features</h2>
+                <ul className="list-disc pl-6 flex flex-col gap-1.5">
+                  {product.features.map(feature => <li key={feature}>{feature}</li>)}
+                </ul>
+              </div>
+            )}
+            {product.sizes.length > 1 && <SizesTable sizes={product.sizes} />}
+          </div>
 
           {/* Sizes */}
           {hasSizeChoice && (
@@ -266,30 +280,6 @@ function ProductView({ product }: { product: Product }) {
               Contact Us
             </Button>
           </div>
-
-          <div className="text-[#5C4F4A] font-medium leading-relaxed flex flex-col gap-6">
-            <p>{product.intro}</p>
-            <div>
-              <h2 className="font-bold text-[#1A1A1A] mb-2">Key Features</h2>
-              <ul className="list-disc pl-5 flex flex-col gap-1">
-                {product.features.map(feature => <li key={feature}>{feature}</li>)}
-              </ul>
-            </div>
-            {product.sizes.length > 0 && (
-              <div>
-                <h2 className="font-bold text-[#1A1A1A] mb-2">Product Dimensions</h2>
-                <ul className="flex flex-col gap-1">
-                  {product.sizes.map(s => (
-                    <li key={s.label ?? 'only'}>
-                      {s.label && <span className="font-bold text-[#1A1A1A]">{s.label}{s.capacity && ` (${s.capacity})`}: </span>}
-                      {formatDimensions(s)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
         </div>
       </div>
 
@@ -338,5 +328,49 @@ function ProductView({ product }: { product: Product }) {
         </div>
       )}
     </div>
+  );
+}
+
+function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <>
+      <dt className="font-bold text-[#1A1A1A]">{label}:</dt>
+      <dd className="text-slate-600">{children}</dd>
+    </>
+  );
+}
+
+/** Every size in one table, folded away so it does not push the color and quantity choices down. */
+function SizesTable({ sizes }: { sizes: ProductSize[] }) {
+  const hasCapacity = sizes.some(s => s.capacity);
+  return (
+    <details className="group border-y border-slate-200">
+      <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-lg md:text-xl font-bold text-[#1A1A1A]">
+        Product Dimensions
+        <ChevronDown className="w-5 h-5 text-slate-500 transition-transform duration-200 group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="overflow-x-auto pb-4">
+        <table className="w-full text-left text-sm md:text-base">
+          <thead>
+            <tr className="border-b border-slate-200 text-[#1A1A1A]">
+              <th className="font-bold py-3 pr-6">Size</th>
+              <th className="font-bold py-3 pr-6">Product Code</th>
+              {hasCapacity && <th className="font-bold py-3 pr-6">Capacity</th>}
+              <th className="font-bold py-3">Dimensions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sizes.map((s, i) => (
+              <tr key={s.label ?? i} className="border-b border-slate-100 last:border-0">
+                <td className="py-3 pr-6 font-bold text-slate-700 whitespace-nowrap">{s.label ?? '—'}</td>
+                <td className="py-3 pr-6 whitespace-nowrap">{s.code ?? '—'}</td>
+                {hasCapacity && <td className="py-3 pr-6 whitespace-nowrap">{s.capacity ?? '—'}</td>}
+                <td className="py-3">{formatDimensions(s)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }

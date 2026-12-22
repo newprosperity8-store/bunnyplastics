@@ -49,7 +49,12 @@ export default function Home() {
   const chairVariants = CHAIR_VARIANTS.filter((v) => livePhotos.has(v.src));
   const shownCategories = [...categories]
     .sort((a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id))
-    .map(({ id, name }) => ({ id, name, src: livePhotos.has(CATEGORY_PHOTOS[id]) ? CATEGORY_PHOTOS[id] : productsIn(id)[0].mainImage }));
+    .map(({ id, name }) => ({
+      id,
+      name,
+      count: productsIn(id).length,
+      src: livePhotos.has(CATEGORY_PHOTOS[id]) ? CATEGORY_PHOTOS[id] : productsIn(id).find((p) => p.mainImage)?.mainImage ?? '',
+    }));
   const moreDrawers = productsIn('drawers')
     .sort((a, b) => Number(FEATURED_DRAWERS.includes(b.id)) - Number(FEATURED_DRAWERS.includes(a.id)))
     .slice(0, 4);
@@ -171,22 +176,15 @@ export default function Home() {
         </picture>
         <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
 
-        <div className="relative flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6 z-30 text-center text-background">
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl leading-[0.95] font-logo tracking-wide mb-4 drop-shadow-md">
-            Making Filipino Homes Happy <span className="block">Since 1996</span>
+        <div className="relative flex flex-col items-center justify-center w-full max-w-xl mx-auto px-6 z-30 -mt-10 md:-mt-20 text-center text-background">
+          {/* On phones the BUNNY lettering sits above the tagline; on md+ it sits at the bottom of the hero */}
+          <span aria-hidden className="md:hidden text-[4.5rem] sm:text-[6.5rem] leading-[0.85] font-logo tracking-wide mb-4 drop-shadow-md">
+            BUNNY
+          </span>
+          <h1 className="text-lg md:text-2xl font-sans font-bold mb-6 drop-shadow-md">
+            Making Filipino Homes Happy Since 1996
           </h1>
-          <p className="text-base md:text-lg font-bold mb-6 max-w-xl drop-shadow-md">
-            Durable plastic houseware, made in the Philippines. Factory-direct for resellers and bulk buyers.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto mb-6 md:mb-8">
-            <Link to="/resellers" className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-primary border-2 border-primary text-white font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-[#1A1A1A] hover:border-[#1A1A1A] transition-colors">
-              Become a Reseller
-            </Link>
-            <RequestQuoteButton className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white border-2 border-white text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-[#1A1A1A] hover:border-[#1A1A1A] hover:text-white transition-colors cursor-pointer">
-              Request a Quote
-            </RequestQuoteButton>
-          </div>
-          <div className="w-full max-w-xl">
+          <div className="w-full">
             <SearchBar />
           </div>
         </div>
@@ -225,12 +223,15 @@ export default function Home() {
                 <Link 
                   to={`/products?category=${cat.id}`} 
                   key={idx} 
-                  className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-6rem)/4)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
+                  className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
-                  <div className="w-full h-32 sm:h-36 md:h-48 flex items-center justify-center p-1 sm:p-2 md:p-3 mb-2 md:mb-4 transition-transform duration-500 group-hover:-translate-y-2">
-                    <ProductPhoto loading="lazy" sizes="(min-width: 768px) 25vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply drop-shadow-sm" />
+                  <div className="w-full aspect-square flex items-center justify-center mb-3 md:mb-6 transition-transform duration-500 group-hover:-translate-y-2">
+                    <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply" />
                   </div>
-                  <h4 className="text-base sm:text-lg md:text-2xl font-logo tracking-wider text-center text-[#1A1A1A] group-hover:text-primary transition-colors">{cat.name}</h4>
+                  <h3 className="text-xl sm:text-2xl md:text-3xl font-logo tracking-wide text-center text-[#1A1A1A] group-hover:text-primary transition-colors">{cat.name}</h3>
+                  <p className="mt-1 md:mt-2 text-sm md:text-base text-slate-500">
+                    {cat.count} {cat.count === 1 ? 'product' : 'products'}
+                  </p>
                 </Link>
               ))}
             </div>
@@ -609,7 +610,7 @@ export default function Home() {
                   style={{ left: pos.left, top: pos.top }}
                   onClick={() => setSelectedVariant(variant)}
                 >
-                  <ProductPhoto compact loading="lazy" src={variant.src} alt={variant.name} className="w-[110%] max-w-none h-auto object-contain drop-shadow-sm transition-transform duration-300" />
+                  <ProductPhoto compact loading="lazy" src={variant.src} alt={variant.name} className="w-3/4 h-auto object-contain drop-shadow-sm transition-transform duration-300" />
                 </button>
               );
             })}
