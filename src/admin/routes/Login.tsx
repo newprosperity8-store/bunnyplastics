@@ -1,87 +1,61 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, redirect, useNavigate } from 'react-router';
+import { data, Form, redirect, useNavigation } from 'react-router';
 import type { Route } from './+types/Login';
 import { Button } from '../../components/ui/Button';
-import { createSupabaseClient } from '../../lib/supabase.client';
+import { createSupabaseServer } from '../../lib/supabase.server';
 import { AuthCard } from '../components/AuthCard';
-import { MfaStep } from '../components/MfaStep';
 import { Field, inputClass, Notice } from '../components/ui';
-import { readSession } from '../lib/auth.server';
+import { assertSameOrigin, readSession } from '../lib/auth.server';
 import { adminMeta } from '../lib/http';
 import { adminUrl } from '../paths';
 
 export const meta = () => adminMeta('Log in');
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { isAdmin, hasSecondStep, headers } = await readSession(request);
-  if (isAdmin && hasSecondStep) throw redirect(adminUrl(), { headers });
+  const { isAdmin, headers } = await readSession(request);
+  if (isAdmin) throw redirect(adminUrl(), { headers });
   return null;
 }
 
-
 const WRONG = 'Wrong email or password.';
 
-/**
- * Signs in from the browser straight to Supabase, so its per-visitor rate limits apply
- * and the password never passes through our server.
- */
-export default function Login() {
-  const navigate = useNavigate();
-  const [step, setStep] = useState<'checking' | 'password' | 'code'>('checking');
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+/** Signs in on the server, which sets the session cookies the admin pages read. */
+export async function action({ request }: Route.ActionArgs) {
+  assertSameOrigin(request);
+  const form = await request.formData();
+  const { supabase, headers } = createSupabaseServer(request);
 
-  // Already past the password (e.g. a refresh during the code step): go straight to the code
-  useEffect(() => {
-    createSupabaseClient().auth.getSession().then(({ data }) => {
-      setStep(data.session?.user.app_metadata.role === 'admin' ? 'code' : 'password');
-    });
-  }, []);
+  const { data: result, error } = await supabase.auth.signInWithPassword({
+    email: String(form.get('email') ?? '').trim(),
+    password: String(form.get('password') ?? ''),
+  });
 
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(undefined);
-
-    const supabase = createSupabaseClient();
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: String(form.get('email')).trim(),
-      password: String(form.get('password')),
-    });
-    setBusy(false);
-
-    if (signInError) {
-      return setError(signInError.status === 429 ? 'Too many tries. Please wait a few minutes and try again.' : WRONG);
-    }
-    if (data.user.app_metadata.role !== 'admin') {
-      await supabase.auth.signOut({ scope: 'local' });
-      return setError(WRONG);
-    }
-    setStep('code');
+  if (error) {
+    const message = error.status === 429 ? 'Too many tries. Please wait a few minutes and try again.' : WRONG;
+    return data({ error: message }, { status: 400, headers });
   }
-
-  if (step === 'code') {
-    return (
-      <AuthCard title="Two-step check" subtitle="This keeps the panel safe even if someone learns the password.">
-        <MfaStep onDone={() => navigate(adminUrl(), { replace: true })} />
-      </AuthCard>
-    );
+  // Same message for an account without the admin role, so nobody learns which emails exist
+  if (result.user.app_metadata.role !== 'admin') {
+    await supabase.auth.signOut({ scope: 'local' });
+    return data({ error: WRONG }, { status: 400, headers });
   }
+  return redirect(adminUrl(), { headers });
+}
+
+export default function Login({ actionData }: Route.ComponentProps) {
+  const busy = useNavigation().state !== 'idle';
 
   return (
     <AuthCard title="Bunny Admin" subtitle="Log in to manage products and photos.">
-      <form onSubmit={signIn} className="flex flex-col gap-5">
-        {error && <Notice tone="error">{error}</Notice>}
+      <Form method="post" className="flex flex-col gap-5">
+        {actionData?.error && <Notice tone="error">{actionData.error}</Notice>}
         <Field label="Email">
           {(props) => <input {...props} name="email" type="email" autoComplete="username" required className={inputClass} />}
         </Field>
         <Field label="Password">
           {(props) => <input {...props} name="password" type="password" autoComplete="current-password" required className={inputClass} />}
         </Field>
-        <Button type="submit" disabled={busy || step === 'checking'} className="w-full">{busy ? 'Logging in…' : 'Log in'}</Button>
-        <Link to={adminUrl('/forgot')} className="text-center font-bold text-primary underline-offset-4 hover:underline">Forgot password?</Link>
-      </form>
+        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Logging in…' : 'Log in'}</Button>
+      </Form>
     </AuthCard>
   );
 }

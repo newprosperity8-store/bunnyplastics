@@ -17,9 +17,6 @@ export default [
   // Admin panel at a secret address. Anyone not signed in as the admin gets the public 404.
   route(readAdminPath(), admin('AdminRoot.tsx'), [
     route('login', admin('Login.tsx')),
-    route('forgot', admin('Forgot.tsx')),
-    route('reset', admin('Reset.tsx')),
-    route('auth/confirm', admin('AuthConfirm.ts')),
     route('logout', admin('Logout.ts')),
     layout(admin('AdminGuard.tsx'), [
       index(admin('Dashboard.tsx')),

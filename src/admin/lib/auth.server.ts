@@ -1,6 +1,5 @@
-import { data, redirect } from 'react-router';
+import { data } from 'react-router';
 import { createSupabaseServer } from '../../lib/supabase.server';
-import { adminUrl } from '../paths';
 
 export type SupabaseServer = ReturnType<typeof createSupabaseServer>['supabase'];
 
@@ -32,21 +31,19 @@ export async function readSession(request: Request) {
     supabase,
     headers,
     isAdmin: claims?.app_metadata?.role === 'admin',
-    hasSecondStep: claims?.aal === 'aal2',
     email: claims?.email ?? '',
   };
 }
 
 /**
  * Call at the top of every admin loader and action.
- * Outsiders and non-admins get a 404. The admin without the second step goes back to log in.
+ * Outsiders and non-admins get a 404, so the panel stays invisible.
  */
 export async function requireAdmin(request: Request): Promise<AdminSession> {
-  const { supabase, headers, isAdmin, hasSecondStep, email } = await readSession(request);
+  const { supabase, headers, isAdmin, email } = await readSession(request);
 
   // The 404 comes first, so even a bad request tells an outsider nothing
   if (!isAdmin) throw notFound();
   assertSameOrigin(request);
-  if (!hasSecondStep) throw redirect(adminUrl('/login'), { headers });
   return { supabase, headers, email };
 }
