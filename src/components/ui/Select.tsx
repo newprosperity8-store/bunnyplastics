@@ -49,11 +49,11 @@ export function Select({ options, value, onChange, placeholder = 'Select an opti
         <span className={`block truncate ${!selectedOption ? 'text-slate-500' : 'text-slate-800'}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 w-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute z-50 w-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-top-2">
           <ul className="max-h-60 overflow-y-auto py-2 custom-scrollbar">
             {options.length === 0 ? (
               <li className="px-4 py-3 text-sm text-slate-500 text-center">No options available</li>
