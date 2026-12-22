@@ -41,10 +41,15 @@ export const meta = () => pageMeta({
 });
 
 export default function Home() {
-  const { bestsellers, categories, categoryName, productsIn } = useCatalog();
+  const { products, bestsellers, categories, categoryName, productsIn } = useCatalog();
+  // Hand-picked photos show only while their product is live and still has that photo,
+  // so hiding or deleting a product in the admin never leaves a broken block here
+  const livePhotos = new Set(products.flatMap((p) => p.images.map((img) => img.src)));
+  const megaVariants = MEGA_BUNNY_VARIANTS.filter((v) => livePhotos.has(v.src));
+  const chairVariants = CHAIR_VARIANTS.filter((v) => livePhotos.has(v.src));
   const shownCategories = [...categories]
     .sort((a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id))
-    .map(({ id, name }) => ({ id, name, src: CATEGORY_PHOTOS[id] ?? productsIn(id)[0].mainImage }));
+    .map(({ id, name }) => ({ id, name, src: livePhotos.has(CATEGORY_PHOTOS[id]) ? CATEGORY_PHOTOS[id] : productsIn(id)[0].mainImage }));
   const moreDrawers = productsIn('drawers')
     .sort((a, b) => Number(FEATURED_DRAWERS.includes(b.id)) - Number(FEATURED_DRAWERS.includes(a.id)))
     .slice(0, 4);
@@ -52,8 +57,8 @@ export default function Home() {
     .filter((p) => !p.id.includes('diamond-stool'))
     .slice(0, 4);
 
-  const [selectedVariant, setSelectedVariant] = useState(CHAIR_VARIANTS[0]);
-  const [selectedMegaBunny, setSelectedMegaBunny] = useState(MEGA_BUNNY_VARIANTS[0]);
+  const [selectedVariant, setSelectedVariant] = useState(chairVariants[0]);
+  const [selectedMegaBunny, setSelectedMegaBunny] = useState(megaVariants[0]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const testimonialsRef = useRef<HTMLDivElement>(null);
   const bestsellersRef = useRef<HTMLDivElement>(null);
@@ -289,7 +294,7 @@ export default function Home() {
               { src: 'drawers-mega-bunny-3l/mega-brown', rotate: 'rotate-0', translateY: '-translate-y-8 md:-translate-y-12', zIndex: 'z-50', widthClass: 'w-32 sm:w-48 md:w-64 lg:w-80' },
               { src: 'dish-cabinets-8000/8000-blue3', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
               { src: 'tables-1011-bingo-rattan-table/1011-brown', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20', widthClass: 'w-24 sm:w-32 md:w-48 lg:w-60' },
-            ].map((item, index) => (
+            ].filter((item) => livePhotos.has(item.src)).map((item, index) => (
               <div 
                 key={index}
                 className={`${item.widthClass} bg-white p-1.5 sm:p-2 md:p-3 pb-6 sm:pb-8 md:pb-12 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
@@ -436,6 +441,7 @@ export default function Home() {
       </section>
 
       {/* Feature Section (Mega Bunny 3L) */}
+      {selectedMegaBunny && (
       <section className="pt-2 md:pt-4 pb-8 md:pb-20 bg-background">
         <div className="container mx-auto px-6 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-24 items-center">
           
@@ -462,7 +468,7 @@ export default function Home() {
               
               {/* Mobile View: 2 Colors + Explore More Link */}
               <div className="flex flex-wrap items-center gap-2 sm:hidden">
-                {MEGA_BUNNY_VARIANTS.slice(0, 2).map((variant) => {
+                {megaVariants.slice(0, 2).map((variant) => {
                   const isSelected = selectedMegaBunny.name === variant.name;
                   const bgClass = variant.name === 'Blue' ? 'bg-[#3B82F6]' 
                                 : 'bg-[#8B4513]';
@@ -487,7 +493,7 @@ export default function Home() {
 
               {/* Desktop View: All Colors */}
               <div className="hidden sm:flex flex-wrap gap-3 md:gap-4">
-                {MEGA_BUNNY_VARIANTS.map((variant) => {
+                {megaVariants.map((variant) => {
                   const isSelected = selectedMegaBunny.name === variant.name;
                   const bgClass = variant.name === 'Blue' ? 'bg-[#3B82F6]' 
                                 : variant.name === 'Green' ? 'bg-[#84CC16]' 
@@ -519,6 +525,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="my-4 sm:my-12 md:my-24 py-6 sm:py-10 md:py-16 container mx-auto px-6 md:px-12 xl:px-24 bg-background">
         <div className="flex flex-col items-center mb-8 sm:mb-12 text-center">
@@ -531,7 +538,7 @@ export default function Home() {
         <div 
           onScroll={(e) => {
             const container = e.currentTarget;
-            const idx = Math.min(3, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
+            const idx = Math.min(moreDrawers.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
             setDrawersScrollIdx(idx);
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
@@ -541,7 +548,7 @@ export default function Home() {
 
         <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
           <div className="flex items-center gap-1.5">
-            {[0, 1, 2, 3].map((idx) => (
+            {moreDrawers.map((_, idx) => (
               <span 
                 key={idx} 
                 className={`transition-all duration-300 rounded-full ${idx === drawersScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
@@ -560,6 +567,7 @@ export default function Home() {
         </div>
       </section>
 
+      {selectedVariant && (
       <section className="py-8 sm:py-16 md:py-24 bg-background overflow-x-clip">
         <div className="container mx-auto px-6 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           
@@ -584,7 +592,7 @@ export default function Home() {
               />
             </svg>
 
-            {CHAIR_VARIANTS.map((variant, index) => {
+            {chairVariants.map((variant, index) => {
               const pos = [
                 { left: '82%', top: '18%' },
                 { left: '95%', top: '50%' },
@@ -624,6 +632,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="py-16 md:py-24 container mx-auto px-6 md:px-12 xl:px-24">
         <div className="flex flex-col items-center mb-12 text-center">
@@ -636,7 +645,7 @@ export default function Home() {
         <div 
           onScroll={(e) => {
             const container = e.currentTarget;
-            const idx = Math.min(3, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
+            const idx = Math.min(moreChairs.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
             setChairsScrollIdx(idx);
           }}
           className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
@@ -648,7 +657,7 @@ export default function Home() {
 
         <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
           <div className="flex items-center gap-1.5">
-            {[0, 1, 2, 3].map((idx) => (
+            {moreChairs.map((_, idx) => (
               <span 
                 key={idx} 
                 className={`transition-all duration-300 rounded-full ${idx === chairsScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
