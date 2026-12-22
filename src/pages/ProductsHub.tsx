@@ -77,7 +77,7 @@ export default function ProductsHub() {
             className="absolute inset-0 w-full h-full object-cover"
           />
         </picture>
-        {/* Above the sticky category bar, so search results are not covered by it */}
+        {/* Above the category bar, so search results are not covered by it */}
         <div className="flex flex-col items-center relative z-45 w-full text-center mt-10">
           <div aria-hidden className="text-[4.5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] font-logo text-white tracking-wide -mb-4 md:-mb-10 relative z-0">BUNNY</div>
           
@@ -88,7 +88,7 @@ export default function ProductsHub() {
       </section>
 
       {/* Top Categories Navigation */}
-      <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none sticky top-20 z-40 bg-white/95 backdrop-blur-md">
+      <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none relative z-40 bg-white">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-start md:justify-center gap-6 md:gap-12 overflow-x-auto scrollbar-none pb-2 px-2">
             {catalog.categories.map((cat) => {

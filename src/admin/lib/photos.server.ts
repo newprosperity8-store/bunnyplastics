@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { PHOTO_WIDTHS } from '../../lib/photos';
+import { framePhoto } from './photo-frame';
 import type { SupabaseServer } from './auth.server';
 import { photoFileNames } from './photo-names';
 
@@ -52,11 +53,11 @@ export async function processUpload(supabase: SupabaseServer, uploadPath: string
 
     const name = `${productId}/p-${randomUUID().slice(0, 8)}`;
     const files = photoFileNames(name);
-    // rotate() turns phone photos upright; sharp drops location and camera data unless asked to keep it
-    const upright = image.rotate();
+    // Upright, cropped and squared like every other photo; sharp drops location and camera data unless asked to keep it
+    const framed = await framePhoto(original, { limitInputPixels: MAX_PIXELS, failOn: 'error' });
 
     await Promise.all(PHOTO_WIDTHS.map(async (width, i) => {
-      const webp = await upright.clone().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+      const webp = await framed.clone().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
       const { error: uploadError } = await supabase.storage.from(PHOTOS)
         .upload(files[i], webp, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
       if (uploadError) throw uploadError;
