@@ -11,39 +11,39 @@ import { Select } from '../components/ui/Select';
 import { pageMeta } from '../lib/meta';
 
 
-/** The points under "Why Partner With Us?". Only three bunny illustrations exist, so each is used twice. */
-const PARTNER_REASONS = [
-  {
-    icon: '/images/icons/growth.webp',
-    title: 'High Profit Margins',
-    text: 'Enjoy generous reseller margins on every piece sold. Earn more on every drawer, chair, and cabinet.',
-  },
-  {
-    icon: '/images/icons/trusted.webp',
-    title: 'Direct Factory Pricing',
-    text: 'Buy straight from our own manufacturing plant in Caloocan. No middlemen, no marked-up layers, just honest factory rates.',
-  },
+interface PartnerReason {
+  /** Bunny illustration; only the top row has one. */
+  icon?: string;
+  title: string;
+  text: string;
+}
+
+/** The points under "Why Partner With Us?": three with illustrations on top, two centered beneath them. */
+const PARTNER_REASONS: PartnerReason[] = [
   {
     icon: '/images/icons/quality.webp',
-    title: 'Ready-to-Sell Bestsellers',
-    text: 'Stock proven fast-movers that Filipino homes already know and ask for, so your shelves keep moving.',
-  },
-  {
-    icon: '/images/icons/quality.webp',
-    title: 'Marketing Kits Provided',
-    text: 'Get ready-made product photos, posters, and social media materials that help you sell faster.',
+    title: 'Trusted for 30 Years',
+    text: 'Filipino families have known Bunny since 1996, so our products are easier to sell.',
   },
   {
     icon: '/images/icons/growth.webp',
-    title: 'Flexible Wholesale MOQ',
-    text: 'Start small or scale big, with minimum order quantities that fit any starting capital.',
+    title: 'Isang Supplier, Kumpleto Na',
+    text: 'Cabinets, drawers, tables, chairs, storage boxes, at marami pa. Lahat ng pambahay na hanap ng customers mo, nandito na.',
   },
   {
     icon: '/images/icons/trusted.webp',
-    title: 'Dedicated Account Support',
-    text: 'A real account specialist guides you on orders, restocks, and selling strategies. You are never on your own.',
+    title: 'Trusted Brand',
+    text: 'With over 30 years of proven reliability, Bunny is a household name that Filipino families trust and your customers will recognize.',
   },
-] as const;
+  {
+    title: 'Complete Product Range',
+    text: 'Cabinets, drawers, tables, chairs, storage boxes, and more. Fill your store from one supplier.',
+  },
+  {
+    title: 'Libreng Business Support',
+    text: 'May free marketing, sales, at merchandising support ka, mula sa ready-to-post product photos hanggang sa pagpili ng tamang stock at display.',
+  },
+];
 
 export const meta = () => pageMeta({
   title: 'Become a Reseller of Plastic Furniture in the Philippines',
@@ -430,13 +430,16 @@ export default function Resellers() {
                 const step = (container.scrollWidth - container.clientWidth) / (PARTNER_REASONS.length - 1);
                 setPartnerCardIdx(step > 0 ? Math.round(container.scrollLeft / step) : 0);
               }}
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-2 -mx-2 md:grid md:grid-cols-3 md:gap-x-16 md:gap-y-14 w-full mb-10 md:mb-20"
+              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-2 -mx-2 md:grid md:grid-cols-6 md:gap-x-16 md:gap-y-14 w-full mb-10 md:mb-20"
             >
-              {PARTNER_REASONS.map((reason) => (
-                <div key={reason.title} className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
-                  <div className="flex items-center justify-center mb-6">
-                    <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
-                  </div>
+              {/* On md+ each card spans 2 of 6 columns; the second row starts at column 2 so its two cards sit centered between the three above */}
+              {PARTNER_REASONS.map((reason, idx) => (
+                <div key={reason.title} className={`w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group md:col-span-2 ${idx === 3 ? 'md:col-start-2' : ''}`}>
+                  {reason.icon && (
+                    <div className="flex items-center justify-center mb-6">
+                      <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
+                    </div>
+                  )}
                   <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">{reason.title}</h4>
                   <p className="text-slate-600 leading-relaxed text-sm md:text-base">{reason.text}</p>
                 </div>
@@ -499,9 +502,9 @@ export default function Resellers() {
               {/* Content (with padding) */}
               <div className="p-8 md:p-16 flex flex-col md:flex-row items-center justify-between relative z-10">
                 <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left">
-                  <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Ready to get started?</h3>
+                  <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Sama-Sama Tayong Aasenso!</h3>
                   <p className="text-white mb-8 max-w-md text-sm md:text-base leading-relaxed">
-                    Register your store today and gain access to exclusive reseller benefits and new products!
+                    Be a Bunny reseller today, and let's make every Filipino home happy, one Bunny product at a time.
                   </p>
                   <button 
                     onClick={handleNext}

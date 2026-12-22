@@ -137,9 +137,9 @@ export default function About() {
             {/* Content */}
             <div className="p-8 md:p-16 flex flex-col md:flex-row items-center justify-between relative z-10">
               <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left">
-                <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Ready to get started?</h3>
+                <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Sama-Sama Tayong Aasenso!</h3>
                 <p className="text-white mb-8 max-w-md text-sm md:text-base leading-relaxed">
-                  Register your store today and gain access to exclusive reseller benefits and new products!
+                  Be a Bunny reseller today, and let's make every Filipino home happy, one Bunny product at a time.
                 </p>
                 <Link 
                   to="/resellers"
