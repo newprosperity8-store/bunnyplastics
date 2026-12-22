@@ -291,7 +291,7 @@ export default function Home() {
               <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-sm flex flex-col items-start">
                 <ClipboardList className="w-10 h-10 text-primary mb-5" aria-hidden />
                 <h3 className="text-3xl md:text-4xl font-logo tracking-wide text-[#1A1A1A] mb-3">Bulk & Wholesale Orders</h3>
-                <p className="text-slate-600 leading-relaxed mb-8">For one-time big orders: schools, restaurants, karinderya, events, offices, LGUs.</p>
+                <p className="text-slate-600 leading-relaxed mb-8">Supplying supermarkets, department stores, hotels, restaurant chains, and schools nationwide.</p>
                 <RequestQuoteButton className="mt-auto inline-flex items-center justify-center whitespace-nowrap px-6 sm:px-8 py-3 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group cursor-pointer">
                   Request a Quote
                   <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
