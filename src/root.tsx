@@ -48,7 +48,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-        <link rel="icon" type="image/webp" href="/images/brand/bunnylogo.webp" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <Meta />
         {/* Facebook, Messenger and Twitter previews; the page's own title comes from Meta */}
         <meta property="og:type" content="website" />
