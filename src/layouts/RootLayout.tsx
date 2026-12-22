@@ -9,11 +9,22 @@ import { Button } from '../components/ui/Button';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
+/** Instagram's colored app icon, to sit beside the colored Facebook one. */
 const InstagramIcon = () => (
-  <svg viewBox="0 0 24 24" className="w-6 h-6 p-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="2" y="2" width="20" height="20" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <path d="M17.5 6.5h.01" />
+  <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden>
+    <defs>
+      <radialGradient id="instagram-glow" cx="0.3" cy="1.07" r="1.2">
+        <stop offset="0" stopColor="#fdf497" />
+        <stop offset="0.1" stopColor="#fdf497" />
+        <stop offset="0.5" stopColor="#fd5949" />
+        <stop offset="0.68" stopColor="#d6249f" />
+        <stop offset="1" stopColor="#285AEB" />
+      </radialGradient>
+    </defs>
+    <rect width="24" height="24" rx="6" fill="url(#instagram-glow)" />
+    <rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" strokeWidth="1.8" />
+    <circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" strokeWidth="1.8" />
+    <circle cx="16.3" cy="7.7" r="1" fill="#fff" />
   </svg>
 );
 
@@ -305,7 +316,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               <div className="mt-auto flex flex-col items-center lg:items-start gap-3">
                 <h4 className="font-sans text-sm font-bold tracking-widest uppercase text-white">Contact Us</h4>
                 <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
-                  Want to become a reseller, or need a wholesale or bulk quote? Message us:
+                  Let's work together. Become a reseller, get a wholesale quote, or have your own plastic product made. Message us today!
                 </p>
                 <div className="flex flex-col items-center lg:items-start gap-1 text-sm text-slate-300">
                   <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">

@@ -39,7 +39,7 @@ const CATEGORY_PHOTOS: Record<string, string> = {
   tables: 'tables-8824/8824-beige',
 };
 
-const CATEGORY_ORDER = ['dish-cabinets', 'drawers', 'storage-box', 'chairs', 'tables', 'basins', 'others'];
+const CATEGORY_ORDER = ['dish-cabinets', 'drawers', 'storage-box', 'chairs', 'tables', 'others'];
 
 const FEATURED_DRAWERS = ['drawers-golden-bunny-8828', 'drawers-lucky-charm-5088'];
 

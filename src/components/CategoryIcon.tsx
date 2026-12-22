@@ -38,13 +38,9 @@ const ICONS: Record<string, ReactNode> = {
       <ellipse cx="20" cy="15" rx="16" ry="3" />
     </>
   ),
-  others: (
-    <>
-      <circle cx="20" cy="20" r="15" />
-      <path d="M13 20h.01M20 20h.01M27 20h.01" strokeWidth="3" strokeLinecap="round" />
-    </>
-  ),
 };
+// Basins now live under Others, so Others keeps the basin drawing
+ICONS.others = ICONS.basins;
 
 export function CategoryIcon({ id, className }: { id: string; className?: string }) {
   return (
