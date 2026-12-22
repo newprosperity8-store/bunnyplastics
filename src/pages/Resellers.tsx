@@ -22,22 +22,22 @@ interface PartnerReason {
 const PARTNER_REASONS: PartnerReason[] = [
   {
     icon: '/images/icons/quality.webp',
-    title: 'Trusted for 30 Years',
-    text: 'Filipino families have known Bunny since 1996, so our products are easier to sell.',
-  },
-  {
-    icon: '/images/icons/growth.webp',
-    title: 'Isang Supplier, Kumpleto Na',
-    text: 'Cabinets, drawers, tables, chairs, storage boxes, at marami pa. Lahat ng pambahay na hanap ng customers mo, nandito na.',
+    title: 'Unmatched Quality',
+    text: 'Offer your customers products that are built to last. Our commitment to durability ensures satisfaction and repeat business.',
   },
   {
     icon: '/images/icons/trusted.webp',
     title: 'Trusted Brand',
-    text: 'With over 30 years of proven reliability, Bunny is a household name that Filipino families trust and your customers will recognize.',
+    text: 'Leverage our strong reputation. BunnyPlastics is recognized nationwide for reliability, making sales naturally easier.',
   },
   {
-    title: 'Complete Product Range',
-    text: 'Cabinets, drawers, tables, chairs, storage boxes, and more. Fill your store from one supplier.',
+    icon: '/images/icons/growth.webp',
+    title: 'Growth Support',
+    text: 'Benefit from competitive margins, marketing materials, and a dedicated support team designed to help scale your retail business.',
+  },
+  {
+    title: 'Isang Supplier, Kumpleto Na',
+    text: 'Cabinets, drawers, tables, chairs, storage boxes, at marami pa. Lahat ng pambahay na hanap ng customers mo, nandito na.',
   },
   {
     title: 'Libreng Business Support',
@@ -502,9 +502,9 @@ export default function Resellers() {
               {/* Content (with padding) */}
               <div className="p-8 md:p-16 flex flex-col md:flex-row items-center justify-between relative z-10">
                 <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left">
-                  <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Sama-Sama Tayong Aasenso!</h3>
+                  <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Umasenso Kasama ang Bunny!</h3>
                   <p className="text-white mb-8 max-w-md text-sm md:text-base leading-relaxed">
-                    Be a Bunny reseller today, and let's make every Filipino home happy, one Bunny product at a time.
+                    Maging Bunny reseller ngayon, and let's make every Filipino home happy, one Bunny product at a time.
                   </p>
                   <button 
                     onClick={handleNext}
