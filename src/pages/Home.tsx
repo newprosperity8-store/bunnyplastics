@@ -2,13 +2,24 @@ import { useState, useRef, useEffect } from 'react';
 import { ChevronRight, Quote, ArrowLeft, ArrowRight, ClipboardList, Store } from 'lucide-react';
 import { Link } from 'react-router';
 import { ProductCard } from '../components/ProductCard';
+import { CategoryIcon } from '../components/CategoryIcon';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { RequestQuoteButton } from '../components/RequestQuoteButton';
 import { SearchBar } from '../components/SearchBar';
+import { TypedTagline } from '../components/TypedTagline';
 import { useCatalog } from '../context/CatalogContext';
 import { findPhoto, photoAlt } from '../lib/catalog';
 import { pageMeta } from '../lib/meta';
 import { photoUrl } from '../lib/photos';
+
+/** The hero types these out one after another. The first one is the page heading for search engines. */
+const TAGLINES = [
+  'Making Filipino Homes Happy Since 1996',
+  'Matibay, Maganda, Abot-Kaya',
+  'Proudly Made in the Philippines',
+  'Built for Everyday Filipino Life',
+  'Factory-Direct for Resellers and Bulk Buyers',
+];
 
 const CHAIR_VARIANTS = [
   { name: 'Black', src: 'chairs-rattan-chair-890/890-black' },
@@ -162,7 +173,7 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full bg-background">
       {/* On md+ the bottom padding reserves room for the BUNNY lettering, so the two never overlap */}
-      <section className="relative w-full min-h-[90vh] -mt-20 pt-32 pb-28 md:pb-[calc(min(13rem,20vh)*0.8+3.5vw+1.5rem)] flex items-center">
+      <section className="relative w-full min-h-[90vh] -mt-20 pt-24 pb-24 md:pb-[calc(min(13rem,20vh)*0.45+3.5vw)] flex items-center">
         <picture>
           <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner1-portrait.webp" />
           <img
@@ -176,15 +187,15 @@ export default function Home() {
         </picture>
         <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
 
-        <div className="relative flex flex-col items-center justify-center w-full max-w-xl mx-auto px-6 z-30 -mt-10 md:-mt-20 text-center text-background">
+        <div className="relative flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6 z-30 text-center text-background">
           {/* On phones the BUNNY lettering sits above the tagline; on md+ it sits at the bottom of the hero */}
           <span aria-hidden className="md:hidden text-[4.5rem] sm:text-[6.5rem] leading-[0.85] font-logo tracking-wide mb-4 drop-shadow-md">
             BUNNY
           </span>
-          <h1 className="text-lg md:text-2xl font-sans font-bold mb-6 drop-shadow-md">
-            Making Filipino Homes Happy Since 1996
+          <h1 className="w-full text-xl md:text-3xl font-sans font-bold mb-6 md:mb-8 drop-shadow-md">
+            <TypedTagline lines={TAGLINES} />
           </h1>
-          <div className="w-full">
+          <div className="w-full max-w-xl">
             <SearchBar />
           </div>
         </div>
@@ -226,7 +237,9 @@ export default function Home() {
                   className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
                   <div className="w-full aspect-square flex items-center justify-center mb-3 md:mb-6 transition-transform duration-500 group-hover:-translate-y-2">
-                    <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply" />
+                    {cat.src
+                      ? <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply" />
+                      : <CategoryIcon id={cat.id} className="w-3/5 h-3/5 text-slate-400" />}
                   </div>
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-logo tracking-wide text-center text-[#1A1A1A] group-hover:text-primary transition-colors">{cat.name}</h3>
                   <p className="mt-1 md:mt-2 text-sm md:text-base text-slate-500">
@@ -242,7 +255,7 @@ export default function Home() {
                 {shownCategories.map((_, idx) => (
                   <span 
                     key={idx} 
-                    className={`transition-all duration-300 rounded-full ${idx === catScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
+                    className={`transition-all rounded-full ${idx === catScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
                   />
                 ))}
               </div>
@@ -355,11 +368,11 @@ export default function Home() {
                 <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
-                <div className="w-full bg-white rounded-[2.5rem] p-4 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-slate-200">
+                <div className="w-full bg-white rounded-[2.5rem] p-4 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all border-2 border-transparent group-hover:border-slate-200">
                   
                   {/* Image Container */}
-                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
+                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   
                   {/* Text Container */}
@@ -384,7 +397,7 @@ export default function Home() {
               {bestsellers.map((_, idx) => (
                 <span 
                   key={idx} 
-                  className={`transition-all duration-300 rounded-full ${idx === bestsellersScrollIdx ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
+                  className={`transition-all rounded-full ${idx === bestsellersScrollIdx ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
                 />
               ))}
             </div>
@@ -410,11 +423,11 @@ export default function Home() {
                 <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
                 
                 {/* The Card */}
-                <div className="w-full bg-white rounded-[2.5rem] p-5 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all duration-300 border-2 border-transparent group-hover:border-[#1A1A1A] group-hover:scale-105">
+                <div className="w-full bg-white rounded-[2.5rem] p-5 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all border-2 border-transparent group-hover:border-[#1A1A1A] group-hover:scale-105">
                   
                   {/* Image Container */}
-                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all duration-300">
-                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-500 group-hover:scale-110" />
+                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
+                    <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   
                   {/* Text Container */}
@@ -443,7 +456,7 @@ export default function Home() {
 
       {/* Feature Section (Mega Bunny 3L) */}
       {selectedMegaBunny && (
-      <section className="pt-2 md:pt-4 pb-8 md:pb-20 bg-background">
+      <section className="pt-2 md:pt-4 pb-8 md:pb-20 bg-background overflow-x-clip">
         <div className="container mx-auto px-6 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-24 items-center">
           
           {/* Image Composition */}
@@ -452,7 +465,7 @@ export default function Home() {
               key={selectedMegaBunny.name}
               src={photoUrl(selectedMegaBunny.src, 1600)}
               alt={`Mega Bunny ${selectedMegaBunny.name}`} 
-              className="relative z-10 h-[95%] sm:h-[110%] md:h-[130%] lg:h-[150%] w-auto max-w-none object-contain drop-shadow-2xl animate-subtle-fade" 
+              className="relative z-10 h-[80%] sm:h-[92%] md:h-[110%] lg:h-[126%] w-auto max-w-none object-contain drop-shadow-2xl animate-subtle-fade" 
             />
           </div>
 
@@ -552,7 +565,7 @@ export default function Home() {
             {moreDrawers.map((_, idx) => (
               <span 
                 key={idx} 
-                className={`transition-all duration-300 rounded-full ${idx === drawersScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
+                className={`transition-all rounded-full ${idx === drawersScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
               />
             ))}
           </div>
@@ -606,11 +619,11 @@ export default function Home() {
                   type="button"
                   aria-label={`Show ${variant.name}`}
                   key={variant.name}
-                  className={`absolute w-[20%] aspect-square -translate-x-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center transition-all duration-300 rounded-full border-[3px] bg-white z-30 ${isSelected ? 'border-primary shadow-xl scale-110' : 'border-[#1A1A1A] shadow-md hover:scale-105'}`}
+                  className={`absolute w-[20%] aspect-square -translate-x-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center transition-all rounded-full border-[3px] bg-white z-30 ${isSelected ? 'border-primary shadow-xl scale-110' : 'border-[#1A1A1A] shadow-md hover:scale-105'}`}
                   style={{ left: pos.left, top: pos.top }}
                   onClick={() => setSelectedVariant(variant)}
                 >
-                  <ProductPhoto compact loading="lazy" src={variant.src} alt={variant.name} className="w-3/4 h-auto object-contain drop-shadow-sm transition-transform duration-300" />
+                  <ProductPhoto compact loading="lazy" src={variant.src} alt={variant.name} className="w-3/4 h-auto object-contain drop-shadow-sm transition-transform" />
                 </button>
               );
             })}
@@ -661,7 +674,7 @@ export default function Home() {
             {moreChairs.map((_, idx) => (
               <span 
                 key={idx} 
-                className={`transition-all duration-300 rounded-full ${idx === chairsScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
+                className={`transition-all rounded-full ${idx === chairsScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
               />
             ))}
           </div>
@@ -745,7 +758,7 @@ export default function Home() {
                 {testimonials.map((_, idx) => (
                   <span 
                     key={idx} 
-                    className={`transition-all duration-300 rounded-full ${idx === activeTestimonial ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
+                    className={`transition-all rounded-full ${idx === activeTestimonial ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
                   />
                 ))}
               </div>
@@ -756,7 +769,7 @@ export default function Home() {
 
             <div className="flex-1 max-w-sm ml-8 h-1 bg-black/20 rounded-full overflow-hidden hidden sm:block relative">
               <div 
-                className="h-full bg-white rounded-full transition-all duration-300"
+                className="h-full bg-white rounded-full transition-all"
                 style={{ width: `${((activeTestimonial + 1) / testimonials.length) * 100}%` }}
               ></div>
             </div>

@@ -1,9 +1,10 @@
 import { Outlet, Link, useLocation } from 'react-router';
-import { Menu, X, ClipboardList, ArrowRight, Megaphone } from 'lucide-react';
+import { Menu, X, ClipboardList, ArrowRight, Megaphone, Search } from 'lucide-react';
 import { useState, useEffect, type ReactNode } from 'react';
 import { CONTACT } from '../constants/site';
 import { useQuote } from '../context/QuoteContext';
 import { QuoteDrawer } from '../components/QuoteDrawer';
+import { SearchBar } from '../components/SearchBar';
 import { Button } from '../components/ui/Button';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -28,6 +29,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const isMobileMenuOpen = menuOpenOn === location.pathname;
   const setIsMobileMenuOpen = (isOpen: boolean) => setMenuOpenOn(isOpen ? location.pathname : null);
   const { quoteCount, setIsQuoteOpen, isQuoteOpen } = useQuote();
+  // Same idea for the search sheet on small screens: any navigation, even to a new search, closes it
+  const [searchOpenOn, setSearchOpenOn] = useState<string | null>(null);
+  const isSearchOpen = searchOpenOn === location.key;
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const closeOnEscape = (e: KeyboardEvent) => { if (e.key === 'Escape') setSearchOpenOn(null); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isSearchOpen]);
 
   useEffect(() => {
     if (isMobileMenuOpen || isQuoteOpen) {
@@ -116,10 +127,18 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               </div>
 
               {/* Universal Right Navigation (Quote) */}
-              <div className="flex flex-1 items-center justify-end gap-8">
-                <Link to="/resellers" className="hidden lg:block text-sm font-bold tracking-widest uppercase mt-1 text-foreground hover:text-primary transition-colors">
-                  Become a Reseller
-                </Link>
+              <div className="flex flex-1 items-center justify-end gap-2 md:gap-6 xl:gap-8">
+                <div className="hidden lg:block w-56 xl:w-72">
+                  <SearchBar size="compact" />
+                </div>
+                <button
+                  onClick={() => setSearchOpenOn(location.key)}
+                  className="lg:hidden min-h-11 min-w-11 grid place-items-center text-foreground hover:text-primary transition-colors cursor-pointer"
+                  aria-label="Search products"
+                  aria-expanded={isSearchOpen}
+                >
+                  <Search className="w-6 h-6 md:w-7 md:h-7" />
+                </button>
                 <button 
                   onClick={() => setIsQuoteOpen(true)} 
                   className="relative p-2 text-foreground hover:text-primary transition-colors cursor-pointer group flex items-center gap-3"
@@ -139,9 +158,35 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             </div>
           </header>
 
+          {/* Search sheet for phones and tablets: slides down over the header */}
+          <div
+            className={`lg:hidden fixed inset-0 bg-black/50 z-90 transition-opacity ${isSearchOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            onClick={() => setSearchOpenOn(null)}
+          />
+          <div
+            role="dialog"
+            aria-label="Search products"
+            aria-hidden={!isSearchOpen}
+            inert={!isSearchOpen}
+            className={`lg:hidden fixed top-0 inset-x-0 z-100 bg-white shadow-2xl rounded-b-[2rem] px-5 pt-6 pb-7 transition-transform duration-500 ${isSearchOpen ? 'translate-y-0' : '-translate-y-full'}`}
+          >
+            <div className="max-w-xl mx-auto flex items-center gap-3">
+              <div className="flex-1">
+                {isSearchOpen && <SearchBar size="compact" autoFocus />}
+              </div>
+              <button
+                onClick={() => setSearchOpenOn(null)}
+                className="min-h-11 min-w-11 grid place-items-center text-slate-400 hover:text-primary transition-colors cursor-pointer"
+                aria-label="Close search"
+              >
+                <X className="w-7 h-7" strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
+
           {/* Menu Backdrop */}
           <div 
-            className={`fixed inset-0 bg-black/60 z-90 transition-opacity duration-300 ${
+            className={`fixed inset-0 bg-black/60 z-90 transition-opacity ${
               isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`}
             onClick={() => setIsMobileMenuOpen(false)}
@@ -178,13 +223,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   { path: '/', label: 'HOME' },
                   { path: '/products', label: 'PRODUCTS' },
                   { path: '/about', label: 'ABOUT US' },
-                  { path: '/resellers', label: 'BECOME A RESELLER' }
+                  { path: '/resellers', label: 'RESELLERS' }
                 ].map((item, i) => (
                   <Link 
                     key={item.path} 
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="relative text-2xl md:text-3xl font-bold text-foreground uppercase tracking-widest hover:text-primary flex items-center group w-max transition-all duration-500 ease-out"
+                    className="relative text-2xl md:text-3xl font-bold text-foreground uppercase tracking-widest hover:text-primary flex items-center group w-max transition-all duration-500"
                     style={{
                       transitionDelay: isMobileMenuOpen ? `${i * 50 + 100}ms` : '0ms',
                       opacity: isMobileMenuOpen ? 1 : 0,

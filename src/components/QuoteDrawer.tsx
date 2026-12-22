@@ -32,7 +32,7 @@ export function QuoteDrawer() {
     <>
       {/* Drawer Overlay */}
       <div 
-        className={`fixed inset-0 bg-black/50 z-90 transition-opacity duration-300 ${
+        className={`fixed inset-0 bg-black/50 z-90 transition-opacity ${
           isQuoteOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => {

@@ -81,14 +81,14 @@ export default function About() {
             </div>
             <div className="lg:w-2/3 w-full">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 w-full">
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all duration-300">
-                  <img loading="lazy" src="/images/factory/factory1.webp" alt="BunnyPlastics Manufacturing Facility 1" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" src="/images/factory/factory1.webp" alt="BunnyPlastics Manufacturing Facility 1" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all duration-300">
-                  <img loading="lazy" src="/images/factory/factory2.webp" alt="BunnyPlastics Manufacturing Facility 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" src="/images/factory/factory2.webp" alt="BunnyPlastics Manufacturing Facility 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all duration-300">
-                  <img loading="lazy" src="/images/factory/factory3.webp" alt="BunnyPlastics Manufacturing Facility 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" src="/images/factory/factory3.webp" alt="BunnyPlastics Manufacturing Facility 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
               </div>
             </div>

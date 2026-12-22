@@ -8,7 +8,15 @@ import { ProductPhoto } from './ProductPhoto';
 
 const MAX_SUGGESTIONS = 5;
 
-export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
+interface SearchBarProps {
+  initialQuery?: string;
+  /** "compact" is the slim bar in the site header; its suggestions open wider than the bar. */
+  size?: 'hero' | 'compact';
+  autoFocus?: boolean;
+}
+
+export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: SearchBarProps) {
+  const compact = size === 'compact';
   const [query, setQuery] = useState(initialQuery);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
@@ -56,12 +64,15 @@ export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
       }}
       className="relative w-full text-left"
     >
-      <div className="relative flex items-center w-full h-14 md:h-16 rounded-full focus-within:shadow-xl bg-white overflow-hidden shadow-lg ring-2 ring-transparent hover:ring-[#1A1A1A] focus-within:ring-[#1A1A1A] transition-all duration-300">
-        <div className="grid place-items-center h-full w-16 shrink-0">
-          <Search className="w-5 h-5 text-slate-400" aria-hidden />
+      <div className={compact
+        ? 'relative flex items-center w-full h-11 rounded-full bg-[#F1F3F6] overflow-hidden ring-2 ring-transparent hover:bg-white hover:ring-[#1A1A1A] focus-within:bg-white focus-within:ring-[#1A1A1A] transition-all'
+        : 'relative flex items-center w-full h-14 md:h-16 rounded-full focus-within:shadow-xl bg-white overflow-hidden shadow-lg ring-2 ring-transparent hover:ring-[#1A1A1A] focus-within:ring-[#1A1A1A] transition-all'}>
+        <div className={`grid place-items-center h-full shrink-0 ${compact ? 'w-11' : 'w-16'}`}>
+          <Search className={`text-slate-400 ${compact ? 'w-4 h-4' : 'w-5 h-5'}`} aria-hidden />
         </div>
         <input
-          className="h-full w-full outline-none text-base text-gray-700 pr-6 font-medium"
+          autoFocus={autoFocus}
+          className={`h-full w-full outline-none bg-transparent text-gray-700 font-medium ${compact ? 'text-sm pr-4 tracking-normal normal-case' : 'text-base pr-6'}`}
           type="text"
           enterKeyHint="search"
           autoComplete="off"
@@ -84,7 +95,7 @@ export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
       </div>
 
       {showPanel && (
-        <div className="absolute top-full inset-x-0 mt-2 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-[#1A1A1A]">
+        <div className={`absolute top-full mt-2 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-[#1A1A1A] z-10 ${compact ? 'inset-x-0 lg:left-auto lg:w-[26rem]' : 'inset-x-0'}`}>
           {suggestions.length > 0 ? (
             <>
               <ul id={listId} role="listbox" aria-label="Matching products" className="max-h-[45vh] overflow-y-auto custom-scrollbar py-2">

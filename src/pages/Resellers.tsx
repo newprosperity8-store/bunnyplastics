@@ -341,7 +341,7 @@ export default function Resellers() {
                 currentStep >= step
                   ? 'bg-primary text-white'
                   : 'bg-slate-200 text-slate-500'
-              } transition-colors duration-300`}
+              } transition-colors`}
             >
               {currentStep > step ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> : step}
             </div>
@@ -349,7 +349,7 @@ export default function Resellers() {
               <div
                 className={`w-6 sm:w-16 h-1 mx-1 sm:mx-2 rounded ${
                   currentStep > step ? 'bg-primary' : 'bg-slate-200'
-                } transition-colors duration-300`}
+                } transition-colors`}
               />
             )}
           </div>
@@ -399,7 +399,7 @@ export default function Resellers() {
             >
               <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
                 <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/quality.webp" alt="Unmatched Quality" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105" />
+                  <img src="/images/icons/quality.webp" alt="Unmatched Quality" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Unmatched Quality</h4>
                 <p className="text-slate-600 leading-relaxed text-sm md:text-base">
@@ -409,7 +409,7 @@ export default function Resellers() {
 
               <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
                 <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/trusted.webp" alt="Trusted Brand" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105" />
+                  <img src="/images/icons/trusted.webp" alt="Trusted Brand" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Trusted Brand</h4>
                 <p className="text-slate-600 leading-relaxed text-sm md:text-base">
@@ -419,7 +419,7 @@ export default function Resellers() {
 
               <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
                 <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/growth.webp" alt="Growth Support" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105" />
+                  <img src="/images/icons/growth.webp" alt="Growth Support" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Growth Support</h4>
                 <p className="text-slate-600 leading-relaxed text-sm md:text-base">
@@ -434,7 +434,7 @@ export default function Resellers() {
                 {[0, 1, 2].map((idx) => (
                   <span 
                     key={idx} 
-                    className={`transition-all duration-300 rounded-full ${idx === partnerCardIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
+                    className={`transition-all rounded-full ${idx === partnerCardIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
                   />
                 ))}
               </div>
@@ -736,7 +736,7 @@ export default function Resellers() {
 
       {/* Submission Progress / Status Modal */}
       {submissionModal.isOpen && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl flex flex-col items-center text-center">
             {submissionModal.status === 'compressing' && (
               <>

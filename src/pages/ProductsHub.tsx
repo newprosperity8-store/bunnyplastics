@@ -1,31 +1,20 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import type { Route } from './+types/ProductsHub';
-import { ProductPhoto } from '../components/ProductPhoto';
+import { CategoryIcon } from '../components/CategoryIcon';
+import { ProductGridCard } from '../components/ProductGridCard';
 import { SearchBar } from '../components/SearchBar';
 import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
 import { useCatalog } from '../context/CatalogContext';
-import { createCatalog, findPhoto, photoAlt, type Catalog } from '../lib/catalog';
+import { createCatalog, type Catalog } from '../lib/catalog';
 import { pageMeta } from '../lib/meta';
 
-const CATEGORY_ICONS: Record<string, string> = {
-  'storage-box': 'https://img.icons8.com/ios/50/box--v1.webp',
-  'chairs': 'https://img.icons8.com/ios/50/chair.webp',
-  'dish-cabinets': 'https://img.icons8.com/ios/50/meal.webp',
-  'drawers': 'https://img.icons8.com/ios/50/bureau.webp',
-  'tables': 'https://img.icons8.com/ios/50/table.webp',
-  'basins': 'https://img.icons8.com/ios/50/sink.webp',
-  'others': 'https://img.icons8.com/ios/50/more.webp',
-};
-
-/** The address decides what is shown, so links, the back button and sharing all work. */
+/** The address decides what is shown, so links, the back button and sharing all work. No category means all products. */
 const readAddress = (params: URLSearchParams, { categories }: Catalog) => ({
   query: params.get('q')?.trim() ?? '',
-  category: categories.find(c => c.id === params.get('category'))
-    ?? categories.find(c => c.id === 'chairs')
-    ?? categories[0],
+  category: categories.find(c => c.id === params.get('category')) ?? null,
 });
 
 export const meta: Route.MetaFunction = ({ location, matches }) => {
@@ -33,6 +22,13 @@ export const meta: Route.MetaFunction = ({ location, matches }) => {
   const { query, category } = readAddress(new URLSearchParams(location.search), catalog);
   if (query) {
     return pageMeta({ title: `Search: ${query}`, description: `Bunny products matching "${query}".`, path: '/products', noindex: true });
+  }
+  if (!category) {
+    return pageMeta({
+      title: 'Plastic Furniture & Houseware Philippines: Wholesale & Bulk',
+      description: 'Every Bunny product: plastic chairs, tables, drawers, dish cabinets, storage boxes and basins, made in the Philippines since 1996. Request a wholesale or bulk quote.',
+      path: '/products',
+    });
   }
   return pageMeta({
     title: `Plastic ${category.name} Philippines: Wholesale & Bulk`,
@@ -50,7 +46,10 @@ export default function ProductsHub() {
   const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
   const { query, category } = readAddress(searchParams, catalog);
-  const listedProducts = query ? catalog.searchProducts(query) : catalog.productsIn(category.id);
+  const listedProducts = query
+    ? catalog.searchProducts(query)
+    : category ? catalog.productsIn(category.id) : catalog.products;
+  const tabs = [{ id: 'all', name: 'All' }, ...catalog.categories];
   const availableColors = ['All Colors', ...[...new Set(listedProducts.flatMap(p => p.colors))].sort()];
   // The chosen color may not exist in a newly opened category or search
   const activeColor = availableColors.includes(selectedColor) ? selectedColor : 'All Colors';
@@ -91,25 +90,16 @@ export default function ProductsHub() {
       <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none relative z-40 bg-white">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-start md:justify-center gap-6 md:gap-12 overflow-x-auto scrollbar-none pb-2 px-2">
-            {catalog.categories.map((cat) => {
-              const isActive = !query && category.id === cat.id;
+            {tabs.map((cat) => {
+              const isActive = !query && (category?.id ?? 'all') === cat.id;
               return (
                 <button
                   key={cat.id}
-                  onClick={() => { setSearchParams({ category: cat.id }, { preventScrollReset: true }); setSelectedColor('All Colors'); }}
+                  onClick={() => { setSearchParams(cat.id === 'all' ? {} : { category: cat.id }, { preventScrollReset: true }); setSelectedColor('All Colors'); }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`shrink-0 flex flex-col items-center justify-center pb-3 border-b-2 transition-all duration-300 group cursor-pointer ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A] scale-105' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                  className={`shrink-0 flex flex-col items-center justify-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A]' : 'border-transparent text-slate-400 hover:text-[#1A1A1A]'}`}
                 >
-                  {CATEGORY_ICONS[cat.id] && (
-                    <img
-                      src={CATEGORY_ICONS[cat.id]}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="w-7 h-7 md:w-8 md:h-8 mb-2 transition-all duration-300"
-                      style={{ filter: isActive ? 'brightness(0) opacity(1)' : 'brightness(0) opacity(0.5)' }}
-                    />
-                  )}
+                  <CategoryIcon id={cat.id} className="w-8 h-8 md:w-9 md:h-9" />
                   <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-center whitespace-nowrap">{cat.name}</span>
                 </button>
               );
@@ -126,12 +116,10 @@ export default function ProductsHub() {
         
         {/* Header row */}
         <div className="flex flex-col items-center justify-center mb-6 gap-2">
-          {!query && CATEGORY_ICONS[category.id] && (
-            <img src={CATEGORY_ICONS[category.id]} alt="" width={64} height={64} className="w-12 h-12 md:w-16 md:h-16" style={{ filter: 'brightness(0)' }} />
-          )}
+          {!query && <CategoryIcon id={category?.id ?? 'all'} className="w-12 h-12 md:w-16 md:h-16 text-[#1A1A1A]" />}
 
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-logo tracking-widest text-[#1A1A1A] uppercase text-center mt-4 wrap-anywhere">
-            {query ? `Results for “${query}”` : category.name}
+            {query ? `Results for “${query}”` : category?.name ?? 'All Products'}
           </h1>
         </div>
 
@@ -166,7 +154,7 @@ export default function ProductsHub() {
                             setSelectedColor(color);
                             setIsColorDropdownOpen(false);
                           }}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${activeColor === color ? 'bg-slate-100 ring-1 ring-slate-200 shadow-sm' : 'bg-[#f4f5f7] hover:bg-slate-100 text-slate-700'}`}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all ${activeColor === color ? 'bg-slate-100 ring-1 ring-slate-200 shadow-sm' : 'bg-[#f4f5f7] hover:bg-slate-100 text-slate-700'}`}
                         >
                           {color !== 'All Colors' && (
                             <div 
@@ -232,31 +220,10 @@ export default function ProductsHub() {
         )}
 
         {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
-          {filteredProducts.map(product => {
-            const defaultImageIndex = product.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % (product.images.length || 1);
-            const randomDefaultImage = product.images[defaultImageIndex]?.src ?? product.mainImage;
-
-            const displayImage = activeColor === 'All Colors'
-              ? randomDefaultImage
-              : (findPhoto(product, activeColor) ?? product.mainImage);
-
-            return (
-              <Link key={product.id} to={`/products/${product.id}`} className="group flex flex-col items-center cursor-pointer">
-                <div className="w-full h-52 md:h-60 mb-6 flex items-center justify-center p-3 bg-[#F8F9FA]/80 rounded-2xl border border-slate-100/50">
-                  <ProductPhoto 
-                    loading="lazy"
-                    src={displayImage} 
-                    sizes="(min-width: 1280px) 20vw, (min-width: 768px) 28vw, (min-width: 640px) 44vw, 88vw"
-                    alt={photoAlt(product, displayImage)} 
-                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-sm" 
-                  />
-                </div>
-                <h3 className="text-xl md:text-2xl font-logo tracking-widest uppercase text-[#1A1A1A] group-hover:text-primary transition-colors mb-1 text-center">{product.name}</h3>
-                {product.code && <p className="text-sm font-bold text-slate-500 text-center">Product Code: {product.code}</p>}
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-6 md:gap-x-8 gap-y-12 md:gap-y-16">
+          {filteredProducts.map(product => (
+            <ProductGridCard key={product.id} product={product} color={activeColor === 'All Colors' ? undefined : activeColor} />
+          ))}
         </div>
 
       </div>

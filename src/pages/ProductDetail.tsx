@@ -118,7 +118,7 @@ function ProductView({ product }: { product: Product }) {
               style={{
                 transform: isZooming ? 'scale(2.5)' : 'scale(1)',
                 transformOrigin: `${mousePosition.x}% ${mousePosition.y}%`,
-                transition: isZooming ? 'none' : 'transform 0.3s ease-out'
+                transition: isZooming ? 'none' : 'transform 0.5s var(--ease-premium)'
               }}
             />
           </div>
@@ -202,7 +202,7 @@ function ProductView({ product }: { product: Product }) {
                     key={label}
                     onClick={() => { setSelectedSize(label); setPickedImage(null); }}
                     aria-pressed={selectedSize === label}
-                    className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 border cursor-pointer ${selectedSize === label ? 'border-slate-400 bg-slate-50 text-[#1A1A1A] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
+                    className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all border cursor-pointer ${selectedSize === label ? 'border-slate-400 bg-slate-50 text-[#1A1A1A] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
                   >
                     {label}
                   </button>
@@ -221,7 +221,7 @@ function ProductView({ product }: { product: Product }) {
                     key={color}
                     onClick={() => { setSelectedColor(color); setPickedImage(null); }}
                     aria-pressed={selectedColor === color}
-                    className={`cursor-pointer flex items-center gap-2.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${selectedColor === color ? 'ring-2 ring-slate-400 bg-white shadow-sm' : 'bg-white border border-slate-200 hover:bg-slate-50 text-slate-700'}`}
+                    className={`cursor-pointer flex items-center gap-2.5 px-4 py-2 rounded-full text-sm font-semibold transition-all ${selectedColor === color ? 'ring-2 ring-slate-400 bg-white shadow-sm' : 'bg-white border border-slate-200 hover:bg-slate-50 text-slate-700'}`}
                   >
                     <div 
                       className="w-4 h-4 rounded-full shadow-inner ring-1 ring-black/5" 
@@ -243,7 +243,7 @@ function ProductView({ product }: { product: Product }) {
                   key={option}
                   onClick={() => setQty(option)}
                   aria-pressed={qty === option}
-                  className={`cursor-pointer px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 border ${qty === option ? 'border-slate-400 bg-slate-50 text-[#1A1A1A] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
+                  className={`cursor-pointer px-5 py-2.5 rounded-full text-sm font-semibold transition-all border ${qty === option ? 'border-slate-400 bg-slate-50 text-[#1A1A1A] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
                 >
                   {option}
                 </button>
@@ -310,7 +310,7 @@ function ProductView({ product }: { product: Product }) {
               {relatedProducts.map((_, idx) => (
                 <span 
                   key={idx} 
-                  className={`transition-all duration-300 rounded-full ${idx === relatedScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
+                  className={`transition-all rounded-full ${idx === relatedScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
                 />
               ))}
             </div>
@@ -347,7 +347,7 @@ function SizesTable({ sizes }: { sizes: ProductSize[] }) {
     <details className="group border-y border-slate-200">
       <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-lg md:text-xl font-bold text-[#1A1A1A]">
         Product Dimensions
-        <ChevronDown className="w-5 h-5 text-slate-500 transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        <ChevronDown className="w-5 h-5 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="overflow-x-auto pb-4">
         <table className="w-full text-left text-sm md:text-base">

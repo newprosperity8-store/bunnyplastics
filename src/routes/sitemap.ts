@@ -6,6 +6,7 @@ export async function loader() {
   const catalog = createCatalog(await loadCatalog());
   const paths = [
     '/', '/about', '/resellers',
+    '/products',
     ...catalog.categories.map((c) => `/products?category=${c.id}`),
     ...catalog.products.map((p) => `/products/${p.id}`),
   ];
