@@ -1,16 +1,6 @@
 import { createContext, useContext, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-
-export interface QuoteItem {
-  id: string; // product id + color + size
-  productId: string;
-  name: string;
-  code?: string;
-  color?: string;
-  size?: string;
-  qty: number | string;
-  image: string;
-}
+import type { QuoteItem } from '../lib/quote';
 
 interface QuoteContextType {
   items: QuoteItem[];
@@ -65,10 +55,8 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   const items = useSyncExternalStore(subscribe, readItems, () => EMPTY);
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
 
-  const quoteCount = items.reduce((total, item) => {
-    if (typeof item.qty === 'number') return total + item.qty;
-    return total + 1; // if it's a range/string, just count as 1 item
-  }, 0);
+  // How many products are on the list; unit quantities can be in the thousands
+  const quoteCount = items.length;
 
   const addToQuote = (newItem: Omit<QuoteItem, 'id'>) => {
     const id = [newItem.productId, newItem.color, newItem.size].filter(Boolean).join('-');

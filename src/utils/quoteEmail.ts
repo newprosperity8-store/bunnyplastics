@@ -1,5 +1,5 @@
 import { CONTACT } from '../constants/site';
-import type { QuoteItem } from '../context/QuoteContext';
+import type { QuoteItem } from '../lib/quote';
 
 export const RECIPIENT_EMAIL = CONTACT.email;
 
@@ -15,11 +15,15 @@ export function sanitizeText(input: string): string {
 }
 
 export interface QuoteCustomerDetails {
-  name?: string;
-  contact?: string;
-  location?: string;
-  notes?: string;
+  name: string;
+  company: string;
+  contact: string;
+  location: string;
+  notes: string;
 }
+
+/** "250 units" for an exact number, "101 - 1000 units" for a range picked on the product page. */
+export const formatUnits = (qty: number | string) => `${typeof qty === 'number' ? qty.toLocaleString('en-PH') : qty} units`;
 
 /**
  * Generates structured, readable quote email body text listing all items in the quote list.
@@ -33,24 +37,24 @@ export function generateQuoteEmailBody(items: QuoteItem[], details?: QuoteCustom
     const codeStr = item.code ? ` (Product Code: ${sanitizeText(item.code)})` : '';
     const colorStr = item.color ? `\n   - Color: ${sanitizeText(item.color)}` : '';
     const sizeStr = item.size ? `\n   - Size: ${sanitizeText(item.size)}` : '';
-    const qtyStr = `\n   - Quantity: ${item.qty}`;
+    const qtyStr = `\n   - Quantity: ${sanitizeText(formatUnits(item.qty))}`;
     
     return `${index + 1}. ${sanitizeText(item.name)}${codeStr}${colorStr}${sizeStr}${qtyStr}`;
   }).join('\n\n');
 
-  let customerSection = '';
-  if (details) {
-    const sanitizedName = details.name ? sanitizeText(details.name) : '';
-    const sanitizedContact = details.contact ? sanitizeText(details.contact) : '';
-    const sanitizedLocation = details.location ? sanitizeText(details.location) : '';
-    const sanitizedNotes = details.notes ? sanitizeText(details.notes) : '';
-
-    if (sanitizedName || sanitizedContact || sanitizedLocation || sanitizedNotes) customerSection = '\n\n--- Customer Details ---';
-    if (sanitizedName) customerSection += `\nName: ${sanitizedName}`;
-    if (sanitizedContact) customerSection += `\nContact Info: ${sanitizedContact}`;
-    if (sanitizedLocation) customerSection += `\nLocation/Address: ${sanitizedLocation}`;
-    if (sanitizedNotes) customerSection += `\nAdditional Notes: ${sanitizedNotes}`;
-  }
+  const customerLines = details
+    ? ([
+        ['Name', details.name],
+        ['Company', details.company],
+        ['Contact Info', details.contact],
+        ['Location/Address', details.location],
+        ['Additional Notes', details.notes],
+      ] as const)
+        .map(([label, value]) => [label, sanitizeText(value)])
+        .filter(([, value]) => value)
+        .map(([label, value]) => `\n${label}: ${value}`)
+    : [];
+  const customerSection = customerLines.length ? `\n\n--- Customer Details ---${customerLines.join('')}` : '';
 
   return `Hi BunnyPlastics Team,
 

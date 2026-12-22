@@ -305,36 +305,15 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
         <div className="container mx-auto px-6 md:px-12 xl:px-24">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-0">
-            {/* Left Column */}
-            <div className="flex flex-col items-center lg:items-start text-center lg:text-left h-full lg:border-r border-white/20 lg:pr-8 xl:pr-16 py-4">
-              <div className="flex flex-col items-center lg:items-start gap-6 font-logo text-2xl md:text-3xl tracking-widest uppercase mb-12">
-                <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-                <Link to="/products" className="hover:text-primary transition-colors">Products</Link>
-                <Link to="/about" className="hover:text-primary transition-colors">About Us</Link>
-                <Link to="/resellers" className="hover:text-primary transition-colors">Become a Reseller</Link>
-              </div>
-              <div className="mt-auto flex flex-col items-center lg:items-start gap-3">
-                <h4 className="font-sans text-sm font-bold tracking-widest uppercase text-white">Contact Us</h4>
-                <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
-                  Let's work together. Become a reseller, get a wholesale quote, or have your own plastic product made. Message us today!
-                </p>
-                <div className="flex flex-col items-center lg:items-start gap-1 text-sm text-slate-300">
-                  <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
-                    <img src="/images/icons/facebook_icon.webp" alt="" className="w-6 h-6 object-contain" />
-                    Facebook Messenger
-                  </a>
-                  <a href={CONTACT.instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
-                    <InstagramIcon />
-                    Instagram {CONTACT.instagram.label}
-                  </a>
-                  <a href={CONTACT.mobile.href} className="py-1 hover:text-white transition-colors">Mobile: {CONTACT.mobile.label}</a>
-                  <a href={CONTACT.landline.href} className="py-1 hover:text-white transition-colors">Landline: {CONTACT.landline.label}</a>
-                  <a href={`mailto:${CONTACT.email}`} className="py-1 hover:text-white transition-colors">Email: {CONTACT.email}</a>
-                </div>
-              </div>
-            </div>
+            {/* Left: site links */}
+            <nav aria-label="Footer" className="flex flex-col items-center lg:items-start justify-center gap-6 h-full lg:border-r border-white/20 lg:pr-8 xl:pr-16 py-4 font-logo text-2xl md:text-3xl tracking-widest uppercase">
+              <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+              <Link to="/products" className="hover:text-primary transition-colors">Products</Link>
+              <Link to="/about" className="hover:text-primary transition-colors">About Us</Link>
+              <Link to="/resellers" className="hover:text-primary transition-colors">Become a Reseller</Link>
+            </nav>
 
-            {/* Middle Column */}
+            {/* Middle: call to action */}
             <div className="flex flex-col items-center justify-center h-full lg:px-8 xl:px-16 text-center py-4">
               <h3 className="text-4xl md:text-5xl font-logo mb-4 tracking-wide">Ready to get started?</h3>
               <p className="text-slate-300 mb-10 max-w-sm mx-auto leading-relaxed">
@@ -347,33 +326,24 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            {/* Right Column */}
-            <div className="flex flex-col items-center lg:items-end text-center lg:text-right h-full lg:border-l border-white/20 lg:pl-8 xl:pl-16 py-4">
-              <a 
-                href="https://maps.google.com/?q=54B+B.+Serrano+Street+corner+7th+Avenue,+Caloocan+City+1400,+Metro+Manila,+Philippines" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="block relative w-72 max-w-full h-48 rounded-3xl overflow-hidden shadow-lg group border-2 border-white/10 hover:border-primary transition-all mb-8"
-              >
-                 <iframe 
-                   title="Map to Bunny Plastics in Caloocan City"
-                   src="https://maps.google.com/maps?q=54B%20B.%20Serrano%20Street%20corner%207th%20Avenue,%20Caloocan%20City,%20Philippines&t=m&z=15&output=embed&iwloc=near" 
-                   width="100%" 
-                   height="100%" 
-                   style={{ border: 0 }} 
-                   allowFullScreen={false} 
-                   loading="lazy" 
-                   referrerPolicy="no-referrer-when-downgrade"
-                   className="pointer-events-none scale-125 origin-center"
-                 ></iframe>
-                 <div className="absolute inset-0 bg-[#1A1A1A]/30 group-hover:bg-transparent transition-colors"></div>
-              </a>
-
-              <div className="mt-auto flex flex-col items-center lg:items-end gap-3 text-slate-300 font-medium">
-                <h4 className="font-logo text-2xl md:text-3xl tracking-widest uppercase text-white">Visit Us At:</h4>
-                <div className="text-center lg:text-right leading-relaxed max-w-70">
-                  <p>54B B. Serrano Street corner 7th Avenue, Caloocan City 1400, Metro Manila, Philippines</p>
-                </div>
+            {/* Right: contact */}
+            <div className="flex flex-col items-center lg:items-end justify-center gap-4 h-full text-center lg:text-right lg:border-l border-white/20 lg:pl-8 xl:pl-16 py-4">
+              <h4 className="font-logo text-2xl md:text-3xl tracking-widest uppercase text-white">Contact Us</h4>
+              <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
+                Let's work together. Become a reseller, get a wholesale quote, or have your own plastic product made. Message us today!
+              </p>
+              <div className="flex flex-col items-center lg:items-end gap-1 text-sm text-slate-300">
+                <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
+                  <img src="/images/icons/facebook_icon.webp" alt="" className="w-6 h-6 object-contain" />
+                  Facebook Messenger
+                </a>
+                <a href={CONTACT.instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
+                  <InstagramIcon />
+                  Instagram {CONTACT.instagram.label}
+                </a>
+                <a href={CONTACT.mobile.href} className="py-1 hover:text-white transition-colors">Mobile: {CONTACT.mobile.label}</a>
+                <a href={CONTACT.landline.href} className="py-1 hover:text-white transition-colors">Landline: {CONTACT.landline.label}</a>
+                <a href={`mailto:${CONTACT.email}`} className="py-1 hover:text-white transition-colors">Email: {CONTACT.email}</a>
               </div>
             </div>
           </div>

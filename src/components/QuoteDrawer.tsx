@@ -1,30 +1,39 @@
-import { X, Plus, Minus, ClipboardList, Send, Mail, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { X, ClipboardList, Send, Mail, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuote } from '../context/QuoteContext';
 import { Button } from './ui/Button';
-import { generateMailtoUrl, generateGmailWebUrl, RECIPIENT_EMAIL } from '../utils/quoteEmail';
+import { formatUnits, generateMailtoUrl, generateGmailWebUrl, RECIPIENT_EMAIL, type QuoteCustomerDetails } from '../utils/quoteEmail';
 import { ProductPhoto } from './ProductPhoto';
+import { QuantityInput } from './QuantityInput';
+
+const EMPTY_DETAILS: QuoteCustomerDetails = { name: '', company: '', contact: '', location: '', notes: '' };
+
+const FIELDS: { key: keyof QuoteCustomerDetails; label: string; placeholder: string; autoComplete: string; required: boolean }[] = [
+  { key: 'name', label: 'Your Name', placeholder: 'e.g. Maria Santos', autoComplete: 'name', required: true },
+  { key: 'company', label: 'Company Name', placeholder: 'e.g. Santos General Merchandise', autoComplete: 'organization', required: true },
+  { key: 'contact', label: 'Contact Number / Email', placeholder: 'e.g. 09171234567 or email@domain.com', autoComplete: 'tel', required: true },
+  { key: 'location', label: 'Location', placeholder: 'e.g. Quezon City, Metro Manila', autoComplete: 'address-level2', required: true },
+  { key: 'notes', label: 'Additional Notes (Optional)', placeholder: 'e.g. Inquiring for wholesale volume discount', autoComplete: 'off', required: false },
+];
 
 export function QuoteDrawer() {
   const { items, isQuoteOpen, setIsQuoteOpen, removeFromQuote, updateQuantity, quoteCount } = useQuote();
   const navigate = useNavigate();
   const [showQuoteModal, setShowQuoteModal] = useState(false);
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [location, setLocation] = useState('');
-  const [notes, setNotes] = useState('');
+  const [details, setDetails] = useState<QuoteCustomerDetails>(EMPTY_DETAILS);
   const [sentStatus, setSentStatus] = useState(false);
+  const fieldId = useId();
 
-  const handleSendMailto = () => {
-    const mailtoUrl = generateMailtoUrl(items, { name, contact, location, notes });
-    window.location.href = mailtoUrl;
-    setSentStatus(true);
-  };
-
-  const handleSendGmailWeb = () => {
-    const gmailUrl = generateGmailWebUrl(items, { name, contact, location, notes });
-    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+  // The browser checks the required fields first; the button pressed decides how the email is opened
+  const handleSend = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const via = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+    if (via === 'gmail') {
+      window.open(generateGmailWebUrl(items, details), '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = generateMailtoUrl(items, details);
+    }
     setSentStatus(true);
   };
 
@@ -105,27 +114,7 @@ export function QuoteDrawer() {
                     {item.size && <span>Size: {item.size}</span>}
                   </div>
                   
-                  {typeof item.qty === 'number' ? (
-                    <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-full px-3 py-1 w-fit mt-auto">
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.qty as number - 1)}
-                        className="text-slate-500 hover:text-[#1A1A1A] transition-colors cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="font-bold text-sm w-4 text-center">{item.qty}</span>
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.qty as number + 1)}
-                        className="text-slate-500 hover:text-[#1A1A1A] transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-full px-3 py-1 w-fit mt-auto">
-                      <span className="font-bold text-sm text-slate-700">{item.qty} units</span>
-                    </div>
-                  )}
+                  <QuantityInput qty={item.qty} productName={item.name} onChange={(units) => updateQuantity(item.id, units)} />
                 </div>
               </div>
             ))
@@ -175,83 +164,62 @@ export function QuoteDrawer() {
                 {items.map((item) => (
                   <li key={item.id} className="py-1.5 flex justify-between text-slate-600">
                     <span className="font-medium">{[item.name, item.size, item.color].filter(Boolean).join(', ')}</span>
-                    <span className="font-bold text-slate-800 ml-2">x{item.qty}</span>
+                    <span className="font-bold text-slate-800 ml-2 whitespace-nowrap">{formatUnits(item.qty)}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Optional Customer Inputs */}
-            <div className="flex flex-col gap-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Your Name (Optional)</label>
-                <input 
-                  type="text" 
-                  value={name} 
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Maria Santos" 
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-primary"
-                />
+            <form onSubmit={handleSend} className="flex flex-col gap-5">
+              <div className="flex flex-col gap-3">
+                {FIELDS.map(({ key, label, placeholder, autoComplete, required }) => (
+                  <div key={key}>
+                    <label htmlFor={`${fieldId}-${key}`} className="text-xs font-bold text-slate-700 block mb-1">
+                      {label}
+                      {required && <span className="text-primary" aria-hidden> *</span>}
+                    </label>
+                    <input
+                      id={`${fieldId}-${key}`}
+                      type="text"
+                      required={required}
+                      maxLength={200}
+                      autoComplete={autoComplete}
+                      value={details[key]}
+                      onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
+                      placeholder={placeholder}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm transition-colors focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                ))}
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Contact Number / Email (Optional)</label>
-                <input 
-                  type="text" 
-                  value={contact} 
-                  onChange={(e) => setContact(e.target.value)}
-                  placeholder="e.g. 09171234567 or email@domain.com" 
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-primary"
-                />
+              {/* Security Badge */}
+              <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Inputs are sanitized & protected against header injection and spam.</span>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Location (Optional)</label>
-                <input 
-                  type="text" 
-                  value={location} 
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Quezon City, Metro Manila" 
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-primary"
-                />
+              {/* Action Buttons */}
+              <div className="flex flex-col gap-3 pt-2">
+                <button
+                  type="submit"
+                  value="gmail"
+                  className="w-full py-3.5 px-6 bg-primary text-white font-bold rounded-full text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                >
+                  <Mail className="w-4 h-4" />
+                  Open & Send in Gmail
+                </button>
+
+                <button
+                  type="submit"
+                  value="mail-app"
+                  className="w-full py-3 px-6 bg-slate-100 text-slate-800 font-bold rounded-full text-sm uppercase tracking-wider hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  Send via Default Email App
+                </button>
               </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Additional Notes (Optional)</label>
-                <input 
-                  type="text" 
-                  value={notes} 
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Inquiring for wholesale volume discount" 
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-
-            {/* Security Badge */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Inputs are sanitized & protected against header injection and spam.</span>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3 pt-2">
-              <button
-                onClick={handleSendGmailWeb}
-                className="w-full py-3.5 px-6 bg-primary text-white font-bold rounded-full text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
-              >
-                <Mail className="w-4 h-4" />
-                Open & Send in Gmail
-              </button>
-
-              <button
-                onClick={handleSendMailto}
-                className="w-full py-3 px-6 bg-slate-100 text-slate-800 font-bold rounded-full text-sm uppercase tracking-wider hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                Send via Default Email App
-              </button>
-            </div>
+            </form>
 
             {sentStatus && (
               <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs font-semibold">

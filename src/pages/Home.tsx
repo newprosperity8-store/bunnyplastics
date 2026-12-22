@@ -219,7 +219,7 @@ export default function Home() {
         <div className="w-full relative pt-4 md:pt-8 pb-8 z-20 bg-background overflow-hidden">
           <div className="container mx-auto px-6 md:px-12 xl:px-24 relative z-10">
             <h2 className="text-4xl md:text-5xl font-logo uppercase text-center text-[#1A1A1A] mb-8 md:mb-16 tracking-widest">
-              Shop by Category
+              Browse by Category
             </h2>
             
             <div 
@@ -344,7 +344,7 @@ export default function Home() {
 
           {/* Desktop & Tablet Header (Single Line - Bigger with original letter spacing) */}
           <div className="hidden md:flex flex-col items-center justify-center mb-10 text-center relative">
-            <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] xl:text-[12rem] leading-[0.85] font-logo tracking-tighter uppercase pointer-events-none select-none whitespace-nowrap pb-8 text-white">
+            <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] xl:text-[12rem] leading-[0.85] font-logo tracking-normal uppercase pointer-events-none select-none whitespace-nowrap pb-8 text-white">
               OUR BESTSELLERS
             </h2>
           </div>
