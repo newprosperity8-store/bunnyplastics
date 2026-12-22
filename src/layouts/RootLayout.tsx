@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router';
 import { Menu, X, ClipboardList, ArrowRight, Megaphone } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { CONTACT } from '../constants/site';
 import { useQuote } from '../context/QuoteContext';
 import { QuoteDrawer } from '../components/QuoteDrawer';
@@ -17,6 +17,11 @@ const InstagramIcon = () => (
 );
 
 export default function RootLayout() {
+  return <SiteChrome><Outlet /></SiteChrome>;
+}
+
+/** Site header, footer and quote drawer around a page. Also used for 404s outside this layout. */
+export function SiteChrome({ children }: { children: ReactNode }) {
   const location = useLocation();
   // Remembers the page the menu was opened on, so moving to another page closes it
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
@@ -231,7 +236,7 @@ export default function RootLayout() {
       )}
 
       <main className="flex-1 flex flex-col">
-        <Outlet />
+        {children}
       </main>
 
       <footer className="relative bg-[#1A1A1A] pt-32 pb-12 mt-32 text-white rounded-t-[40px] md:rounded-t-[80px]">

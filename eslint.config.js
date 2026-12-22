@@ -22,7 +22,7 @@ export default defineConfig([
       // React Router pages export these next to the component
       'react-refresh/only-export-components': ['error', {
         allowConstantExport: true,
-        allowExportNames: ['loader', 'clientLoader', 'meta', 'headers', 'shouldRevalidate'],
+        allowExportNames: ['loader', 'clientLoader', 'action', 'meta', 'headers', 'shouldRevalidate'],
       }],
     },
   },
