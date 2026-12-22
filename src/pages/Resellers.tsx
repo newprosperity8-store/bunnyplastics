@@ -10,6 +10,41 @@ import {
 import { Select } from '../components/ui/Select';
 import { pageMeta } from '../lib/meta';
 
+
+/** The points under "Why Partner With Us?". Only three bunny illustrations exist, so each is used twice. */
+const PARTNER_REASONS = [
+  {
+    icon: '/images/icons/growth.webp',
+    title: 'High Profit Margins',
+    text: 'Enjoy generous reseller margins on every piece sold. Earn more on every drawer, chair, and cabinet.',
+  },
+  {
+    icon: '/images/icons/trusted.webp',
+    title: 'Direct Factory Pricing',
+    text: 'Buy straight from our own manufacturing plant in Caloocan. No middlemen, no marked-up layers, just honest factory rates.',
+  },
+  {
+    icon: '/images/icons/quality.webp',
+    title: 'Ready-to-Sell Bestsellers',
+    text: 'Stock proven fast-movers that Filipino homes already know and ask for, so your shelves keep moving.',
+  },
+  {
+    icon: '/images/icons/quality.webp',
+    title: 'Marketing Kits Provided',
+    text: 'Get ready-made product photos, posters, and social media materials that help you sell faster.',
+  },
+  {
+    icon: '/images/icons/growth.webp',
+    title: 'Flexible Wholesale MOQ',
+    text: 'Start small or scale big, with minimum order quantities that fit any starting capital.',
+  },
+  {
+    icon: '/images/icons/trusted.webp',
+    title: 'Dedicated Account Support',
+    text: 'A real account specialist guides you on orders, restocks, and selling strategies. You are never on your own.',
+  },
+] as const;
+
 export const meta = () => pageMeta({
   title: 'Become a Reseller of Plastic Furniture in the Philippines',
   description: 'Apply to resell Bunny plastic chairs, tables, drawers, cabinets and storage boxes. Buy factory-direct from a Philippine manufacturer since 1996.',
@@ -389,51 +424,31 @@ export default function Resellers() {
               </p>
             </div>
 
-            <div 
+            <div
               onScroll={(e) => {
                 const container = e.currentTarget;
-                const idx = Math.min(2, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
-                setPartnerCardIdx(idx);
+                const step = (container.scrollWidth - container.clientWidth) / (PARTNER_REASONS.length - 1);
+                setPartnerCardIdx(step > 0 ? Math.round(container.scrollLeft / step) : 0);
               }}
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-2 -mx-2 md:grid md:grid-cols-3 md:gap-16 w-full mb-10 md:mb-20"
+              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-2 -mx-2 md:grid md:grid-cols-3 md:gap-x-16 md:gap-y-14 w-full mb-10 md:mb-20"
             >
-              <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
-                <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/quality.webp" alt="Unmatched Quality" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
+              {PARTNER_REASONS.map((reason) => (
+                <div key={reason.title} className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
+                  <div className="flex items-center justify-center mb-6">
+                    <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
+                  </div>
+                  <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">{reason.title}</h4>
+                  <p className="text-slate-600 leading-relaxed text-sm md:text-base">{reason.text}</p>
                 </div>
-                <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Unmatched Quality</h4>
-                <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                  Offer your customers products that are built to last. Our commitment to durability ensures satisfaction and repeat business.
-                </p>
-              </div>
-
-              <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
-                <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/trusted.webp" alt="Trusted Brand" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
-                </div>
-                <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Trusted Brand</h4>
-                <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                  Leverage our strong reputation. BunnyPlastics is recognized nationwide for reliability, making sales naturally easier.
-                </p>
-              </div>
-
-              <div className="w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group">
-                <div className="flex items-center justify-center mb-6">
-                  <img src="/images/icons/growth.webp" alt="Growth Support" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
-                </div>
-                <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">Growth Support</h4>
-                <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                  Benefit from competitive margins, marketing materials, and a dedicated support team designed to help scale your retail business.
-                </p>
-              </div>
+              ))}
             </div>
 
             {/* Mobile Swipe Indicator */}
             <div className="flex flex-col items-center gap-2 mb-16 md:hidden">
               <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map((idx) => (
-                  <span 
-                    key={idx} 
+                {PARTNER_REASONS.map((reason, idx) => (
+                  <span
+                    key={reason.title}
                     className={`transition-all rounded-full ${idx === partnerCardIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
                   />
                 ))}
