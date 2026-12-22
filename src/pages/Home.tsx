@@ -189,7 +189,8 @@ export default function Home() {
 
         <div className="relative flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6 z-30 text-center text-background">
           {/* On phones the BUNNY lettering sits above the tagline; on md+ it sits at the bottom of the hero */}
-          <span aria-hidden className="md:hidden text-[4.5rem] sm:text-[6.5rem] leading-[0.85] font-logo tracking-wide mb-4 drop-shadow-md">
+          <span aria-hidden className="md:hidden relative text-[4.5rem] sm:text-[6.5rem] leading-[0.85] font-logo tracking-wide mb-4 drop-shadow-md">
+            <SinceMark />
             BUNNY
           </span>
           <h1 className="w-full text-xl md:text-3xl font-sans font-bold mb-6 md:mb-8 drop-shadow-md">
@@ -202,7 +203,8 @@ export default function Home() {
 
         {/* Desktop & Tablet Big BUNNY Text at Bottom of Hero (Behind the Wave) */}
         <div aria-hidden className="hidden md:flex absolute bottom-0 left-0 w-full flex-col items-center justify-center z-15 -translate-y-[3.5vw] pointer-events-none">
-          <span className="text-[min(13rem,20vh)] leading-[0.8] font-logo text-background tracking-wide text-center drop-shadow-md">
+          <span className="relative text-[min(13rem,20vh)] leading-[0.8] font-logo text-background tracking-wide text-center drop-shadow-md">
+            <SinceMark />
             BUNNY
           </span>
         </div>
@@ -785,5 +787,18 @@ export default function Home() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** Small "Since 1996 ™" mark that floats above the BUNNY lettering without moving it. */
+function SinceMark() {
+  return (
+    <span className="absolute left-1/2 bottom-full -translate-x-1/2 mb-[0.12em] flex items-center gap-2.5 whitespace-nowrap font-sans text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-background/90 leading-none">
+      <span className="h-px w-6 md:w-10 bg-background/60" />
+      <span className="-mr-[0.35em]">
+        Since 1996<sup className="ml-0.5 text-[0.65em] tracking-normal align-super">™</sup>
+      </span>
+      <span className="h-px w-6 md:w-10 bg-background/60" />
+    </span>
   );
 }

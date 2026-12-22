@@ -1,3 +1,6 @@
+/** Quantity bands a buyer can pick instead of typing an exact number of units. */
+export const QTY_TIERS = ['0-100', '101 - 1000', '1000+'] as const;
+
 /** One product line on a buyer's quote list. */
 export interface QuoteItem {
   id: string; // product id + color + size

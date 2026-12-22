@@ -5,7 +5,7 @@ import { useQuote } from '../context/QuoteContext';
 import { Button } from './ui/Button';
 import { formatUnits, generateMailtoUrl, generateGmailWebUrl, RECIPIENT_EMAIL, type QuoteCustomerDetails } from '../utils/quoteEmail';
 import { ProductPhoto } from './ProductPhoto';
-import { QuantityInput } from './QuantityInput';
+import { QuantityPicker } from './QuantityPicker';
 
 const EMPTY_DETAILS: QuoteCustomerDetails = { name: '', company: '', contact: '', location: '', notes: '' };
 
@@ -90,31 +90,36 @@ export function QuoteDrawer() {
             </div>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="flex gap-4 p-4 border border-slate-100 rounded-2xl bg-slate-50/50">
-                <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center p-2 border border-slate-100 shrink-0">
-                  <ProductPhoto compact src={item.image} alt={item.name} className="w-full h-full object-contain mix-blend-multiply" />
+              <div key={item.id} className="flex flex-col gap-4 p-4 border border-slate-100 rounded-2xl bg-slate-50/50">
+                <div className="flex gap-4">
+                  <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center p-2 border border-slate-100 shrink-0">
+                    <ProductPhoto compact src={item.image} alt={item.name} className="w-full h-full object-contain mix-blend-multiply" />
+                  </div>
+
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <div className="flex justify-between items-start mb-1">
+                      <h3 className="font-bold text-[#1A1A1A] leading-snug">{item.name}</h3>
+                      <button
+                        onClick={() => removeFromQuote(item.id)}
+                        className="text-slate-400 hover:text-red-500 transition-colors p-1 -mr-2 -mt-1 cursor-pointer"
+                        aria-label={`Remove ${item.name}`}
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {item.code && <p className="text-xs text-slate-500 mb-1">Product Code: {item.code}</p>}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                      {item.color && <span>Color: {item.color}</span>}
+                      {item.color && item.size && <span className="w-1 h-1 rounded-full bg-slate-300"></span>}
+                      {item.size && <span>Size: {item.size}</span>}
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex-1 flex flex-col">
-                  <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-bold text-[#1A1A1A] leading-snug">{item.name}</h3>
-                    <button 
-                      onClick={() => removeFromQuote(item.id)}
-                      className="text-slate-400 hover:text-red-500 transition-colors p-1 -mr-2 -mt-1 cursor-pointer"
-                      aria-label={`Remove ${item.name}`}
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                  
-                  {item.code && <p className="text-xs text-slate-500 mb-1">Product Code: {item.code}</p>}
-                  <div className="flex items-center gap-3 text-sm text-slate-500 mb-3">
-                    {item.color && <span>Color: {item.color}</span>}
-                    {item.color && item.size && <span className="w-1 h-1 rounded-full bg-slate-300"></span>}
-                    {item.size && <span>Size: {item.size}</span>}
-                  </div>
-                  
-                  <QuantityInput qty={item.qty} productName={item.name} onChange={(units) => updateQuantity(item.id, units)} />
+
+                <div className="pt-3 border-t border-slate-100">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Quantity (units)</p>
+                  <QuantityPicker qty={item.qty} productName={item.name} onChange={(qty) => updateQuantity(item.id, qty)} />
                 </div>
               </div>
             ))

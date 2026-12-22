@@ -3,6 +3,7 @@ import { Check, ClipboardPlus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useQuote } from '../context/QuoteContext';
 import { findPhoto, formatDimensions, photoAlt, type Product } from '../lib/catalog';
+import { QTY_TIERS } from '../lib/quote';
 import { ProductPhoto } from './ProductPhoto';
 
 /** Which photo a card opens with: the same one on every visit, but varied across the grid. */
@@ -36,7 +37,7 @@ export function ProductGridCard({ product, color }: { product: Product; color?: 
       code: size?.code ?? product.code ?? undefined,
       color: color ?? photoInfo?.colors[0] ?? product.colors[0],
       size: size?.label,
-      qty: '0-100',
+      qty: QTY_TIERS[0],
       image: photo,
     });
     setJustAdded(true);

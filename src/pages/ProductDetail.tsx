@@ -11,6 +11,7 @@ import { useCatalog } from '../context/CatalogContext';
 import { useQuote } from '../context/QuoteContext';
 import { findPhoto, formatDimensions, photoAlt, type Product, type ProductSize } from '../lib/catalog';
 import { loadCatalog } from '../lib/catalog.server';
+import { QTY_TIERS } from '../lib/quote';
 import { pageMeta } from '../lib/meta';
 import { NotFoundMessage, notFoundMeta } from './NotFound';
 
@@ -45,7 +46,7 @@ function ProductView({ product }: { product: Product }) {
   const [selectedColor, setSelectedColor] = useState(mainPhoto?.colors[0] ?? product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(mainPhoto?.size ?? product.sizes[0]?.label);
   const [pickedImage, setPickedImage] = useState<string | null>(null);
-  const [qty, setQty] = useState('0-100');
+  const [qty, setQty] = useState<string>(QTY_TIERS[0]);
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
@@ -238,7 +239,7 @@ function ProductView({ product }: { product: Product }) {
           <div className="mb-12">
             <h2 className="text-sm font-bold text-[#1A1A1A] mb-4">Quantity</h2>
             <div className="flex flex-wrap gap-3">
-              {['0-100', '101 - 1000', '1000+'].map(option => (
+              {QTY_TIERS.map(option => (
                 <button
                   key={option}
                   onClick={() => setQty(option)}
