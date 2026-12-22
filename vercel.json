@@ -2,6 +2,17 @@
   "framework": "react-router",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bunnyplastics.vercel.app"
+        }
+      ],
+      "destination": "https://bunnyplasticproducts.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/distributors",
       "destination": "/resellers",
       "permanent": true

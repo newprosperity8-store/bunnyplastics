@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://bunnyplastics.vercel.app';
+export const SITE_URL = 'https://bunnyplasticproducts.com';
 export const SITE_NAME = 'Bunny Plastics';
 
 export const CONTACT = {
