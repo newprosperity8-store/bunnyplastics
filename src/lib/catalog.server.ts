@@ -34,3 +34,10 @@ export function loadCatalog(): Promise<CatalogData> {
   data.catch(() => { recent = undefined; });
   return data;
 }
+
+/** When each published product last changed, for the sitemap. */
+export async function loadLastChanges(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.from('products').select('id, updated_at').eq('published', true);
+  if (error) throw error;
+  return new Map(data.map((row) => [row.id, row.updated_at]));
+}

@@ -7,12 +7,14 @@ export default [
   layout('layouts/RootLayout.tsx', [
     index('pages/Home.tsx'),
     route('products', 'pages/ProductsHub.tsx'),
+    route('products/category/:category', 'pages/ProductsHub.tsx', { id: 'category' }),
     route('products/:id', 'pages/ProductDetail.tsx'),
     route('about', 'pages/About.tsx'),
     route('resellers', 'pages/Resellers.tsx'),
     route('*', 'pages/NotFound.tsx'),
   ]),
   route('sitemap.xml', 'routes/sitemap.ts'),
+  route('share/:file', 'routes/share-image.ts'),
 
   // Admin panel at a secret address. Anyone not signed in as the admin gets the public 404.
   route(readAdminPath(), admin('AdminRoot.tsx'), [

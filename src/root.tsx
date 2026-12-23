@@ -1,35 +1,22 @@
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import type { Route } from './+types/root';
-import { CONTACT, SITE_NAME, SITE_URL } from './constants/site';
+import bebasNeue from './fonts/bebas-neue-latin.woff2';
+import quicksand from './fonts/quicksand-latin.woff2';
+import { CONTACT, SITE_NAME } from './constants/site';
 import { CatalogProvider } from './context/CatalogContext';
 import { QuoteProvider } from './context/QuoteContext';
 import { loadCatalog } from './lib/catalog.server';
+import { BUSINESS } from './lib/schema';
 import './index.css';
 
-const SHARE_IMAGE = `${SITE_URL}/images/banners/share-logo.jpg`;
-
-const BUSINESS = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: SITE_NAME,
-  description: 'Philippine manufacturer of plastic furniture and houseware since 1996.',
-  url: `${SITE_URL}/`,
-  image: SHARE_IMAGE,
-  logo: `${SITE_URL}/images/brand/bunnylogo.webp`,
-  foundingDate: '1996',
-  email: CONTACT.email,
-  telephone: ['+639175078886', '+63283638924'],
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '54B B. Serrano Street corner 7th Avenue',
-    addressLocality: 'Caloocan City',
-    addressRegion: 'Metro Manila',
-    postalCode: '1400',
-    addressCountry: 'PH',
-  },
-  sameAs: [CONTACT.facebook, CONTACT.instagram.href],
-};
+/**
+ * Marks every photo once it has loaded (or failed), which ends its skeleton: see "photo-box" in index.css.
+ * It runs before the page is drawn, so photos that finish before React starts are not missed.
+ */
+const MARK_LOADED_PHOTOS = `for (const event of ['load', 'error']) document.addEventListener(event, (e) => {
+  if (e.target instanceof HTMLImageElement) e.target.setAttribute('data-loaded', '');
+}, true);`;
 
 export const loader = () => loadCatalog();
 
@@ -56,14 +43,19 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:locale" content="en_PH" />
-        <meta property="og:image" content={SHARE_IMAGE} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS) }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        {[quicksand, bebasNeue].map((font) => (
+          <link key={font} rel="preload" href={font} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
+        {/* Photos and the catalog come from here, so open the connection early */}
+        <link rel="preconnect" href={import.meta.env.VITE_SUPABASE_URL} />
+        <script dangerouslySetInnerHTML={{ __html: MARK_LOADED_PHOTOS }} />
+        <noscript>
+          <style>{'.photo-box::before, .photo-box::after { display: none !important } .photo-fade { opacity: 1 !important }'}</style>
+        </noscript>
         <Links />
       </head>
       <body>

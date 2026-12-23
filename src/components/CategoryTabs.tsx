@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useScrollRow } from '../lib/useScrollRow';
 import { CategoryIcon } from './CategoryIcon';
+import { Link } from './ui/Link';
 
 interface CategoryTabsProps {
-  tabs: { id: string; name: string }[];
+  tabs: { id: string; name: string; path: string }[];
   /** Null during a search, when no category is open. */
   activeId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: () => void;
 }
 
 /** The category bar. Where it is wider than the screen it swipes, fades out at the edges and shows arrows. */
@@ -25,20 +26,22 @@ export function CategoryTabs({ tabs, activeId, onSelect }: CategoryTabsProps) {
     <nav aria-label="Product categories" className="w-full border-b border-slate-200 relative z-40 bg-white">
       {/* The only scrolling element here: iPhones can drop a swipe when one scroller sits inside another */}
       <div ref={ref} className="relative flex gap-7 md:gap-12 overflow-x-auto overscroll-x-contain scrollbar-none px-6 pt-6">
-        {tabs.map(({ id, name }) => {
+        {tabs.map(({ id, name, path }) => {
           const isActive = id === activeId;
           return (
             // The auto margins center the tabs when they fit and give way when they do not
-            <button
+            <Link
               key={id}
-              type="button"
-              onClick={() => onSelect(id)}
+              to={path}
+              viewTransition={false}
+              preventScrollReset
+              onClick={onSelect}
               aria-current={isActive ? 'page' : undefined}
               className={`shrink-0 first:ml-auto last:mr-auto flex flex-col items-center justify-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A]' : 'border-transparent text-slate-400 hover:text-[#1A1A1A]'}`}
             >
               <CategoryIcon id={id} className="w-8 h-8 md:w-9 md:h-9" />
               <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-center whitespace-nowrap">{name}</span>
-            </button>
+            </Link>
           );
         })}
       </div>

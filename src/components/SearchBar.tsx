@@ -12,10 +12,11 @@ interface SearchBarProps {
   initialQuery?: string;
   /** "compact" is the slim bar in the site header; its suggestions open wider than the bar. */
   size?: 'hero' | 'compact';
-  autoFocus?: boolean;
+  /** In the search sheet of phones and tablets: focused at once, and the sheet sliding away is the page transition. */
+  inSheet?: boolean;
 }
 
-export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: SearchBarProps) {
+export function SearchBar({ initialQuery = '', size = 'hero', inSheet = false }: SearchBarProps) {
   const compact = size === 'compact';
   const [query, setQuery] = useState(initialQuery);
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +33,7 @@ export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: Searc
   const goTo = (path: string) => {
     setIsOpen(false);
     setActiveIdx(-1);
-    navigate(path);
+    navigate(path, { viewTransition: !inSheet });
   };
   const seeAll = () => goTo(`/products?q=${encodeURIComponent(trimmed)}`);
 
@@ -71,8 +72,8 @@ export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: Searc
           <Search className={`text-slate-400 ${compact ? 'w-4 h-4' : 'w-5 h-5'}`} aria-hidden />
         </div>
         <input
-          autoFocus={autoFocus}
-          className={`h-full w-full outline-none bg-transparent text-gray-700 font-medium ${compact ? 'text-sm pr-4 tracking-normal normal-case' : 'text-base pr-6'}`}
+          autoFocus={inSheet}
+          className={`h-full w-full outline-none bg-transparent text-gray-700 font-medium ${compact ? 'text-[16px] pr-4 tracking-normal normal-case' : 'text-base pr-6'}`}
           type="text"
           enterKeyHint="search"
           autoComplete="off"
@@ -110,7 +111,7 @@ export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: Searc
                     onClick={() => goTo(`/products/${product.id}`)}
                     className={`flex items-center gap-4 px-4 py-2 cursor-pointer transition-colors ${idx === activeIdx ? 'bg-slate-100' : ''}`}
                   >
-                    <span className="w-14 h-14 shrink-0 bg-[#F5F5F5] rounded-xl p-1.5 flex items-center justify-center">
+                    <span className="photo-box w-14 h-14 shrink-0 bg-[#F5F5F5] rounded-xl p-1.5 flex items-center justify-center">
                       <ProductPhoto compact src={product.mainImage} alt="" className="max-w-full max-h-full object-contain" />
                     </span>
                     <span className="flex flex-col min-w-0">

@@ -2,7 +2,7 @@ import { data } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { pageMeta } from '../lib/meta';
 
-type Missing = 'Page' | 'Product';
+type Missing = 'Page' | 'Product' | 'Category';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const notFoundMeta = (what: Missing) => pageMeta({

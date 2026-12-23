@@ -1,5 +1,6 @@
 {
   "framework": "react-router",
+  "regions": ["sin1"],
   "redirects": [
     {
       "source": "/:path*",

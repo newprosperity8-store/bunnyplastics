@@ -10,13 +10,17 @@ interface ProductPhotoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
 /**
  * The product photo, or a placeholder for products whose photo has not arrived yet.
  * `src` is the photo's name in storage; `sizes` tells the browser which width to load.
+ * Put it straight inside a "photo-box" and that box shows a skeleton until the photo is in.
  */
 export function ProductPhoto({ src, alt, compact, sizes, ...props }: ProductPhotoProps) {
   if (src) {
+    // Every photo is square, so the browser can reserve its space. A new photo gets a new element, so its
+    // skeleton starts over. The script in root.tsx marks loaded photos before React runs, hence suppressHydrationWarning.
+    const shared = { alt, width: 800, height: 800, decoding: 'async', suppressHydrationWarning: true, ...props } as const;
     // sizes and srcSet come before src, so the browser never starts on the wrong file
     return compact
-      ? <img src={photoUrl(src, 400)} alt={alt} {...props} />
-      : <img sizes={sizes} srcSet={photoSrcSet(src)} src={photoUrl(src, 800)} alt={alt} {...props} />;
+      ? <img key={src} {...shared} src={photoUrl(src, 400)} />
+      : <img key={src} {...shared} sizes={sizes} srcSet={photoSrcSet(src)} src={photoUrl(src, 800)} />;
   }
 
   return (
