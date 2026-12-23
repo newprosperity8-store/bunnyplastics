@@ -11,7 +11,7 @@ export function RequestQuoteButton({ className, children }: { className?: string
     <button
       type="button"
       className={className}
-      onClick={() => (items.length > 0 ? setIsQuoteOpen(true) : navigate('/products'))}
+      onClick={() => (items.length > 0 ? setIsQuoteOpen(true) : navigate('/products', { viewTransition: true }))}
     >
       {children}
     </button>

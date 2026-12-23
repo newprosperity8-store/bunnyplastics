@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link } from '../components/ui/Link';
 import { ArrowRight } from 'lucide-react';
 import { pageMeta } from '../lib/meta';
 
@@ -28,20 +28,20 @@ export default function About() {
           {/* Scattered Polaroid Gallery */}
           <div className="w-full relative pb-4 md:pb-8 flex justify-center items-center -space-x-4 sm:-space-x-6 md:-space-x-10 lg:-space-x-14 z-40 -mt-1 sm:-mt-2 md:-mt-3 lg:-mt-4">
             {[
-              { src: '/images/gallery/890 black.webp', rotate: '-rotate-12', translateY: 'translate-y-10 md:translate-y-16', zIndex: 'z-10' },
-              { src: '/images/gallery/111-M transred3.webp', rotate: 'rotate-12', translateY: '-translate-y-2 md:-translate-y-4', zIndex: 'z-20' },
-              { src: '/images/gallery/890 orange3.webp', rotate: '-rotate-6', translateY: 'translate-y-6 md:translate-y-8', zIndex: 'z-30' },
-              { src: '/images/gallery/18000 6L Aqua3.webp', rotate: 'rotate-3', translateY: '-translate-y-4 md:-translate-y-6', zIndex: 'z-40' },
-              { src: '/images/gallery/0088 Blue2.webp', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30' },
-              { src: '/images/gallery/890 green.webp', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20' },
-              { src: '/images/gallery/890 red.webp', rotate: '-rotate-6', translateY: 'translate-y-2 md:translate-y-4', zIndex: 'z-10' },
+              { src: '/images/gallery/rattan-chair-890-black.webp', rotate: '-rotate-12', translateY: 'translate-y-10 md:translate-y-16', zIndex: 'z-10' },
+              { src: '/images/gallery/storage-box-111-transparent-red.webp', rotate: 'rotate-12', translateY: '-translate-y-2 md:-translate-y-4', zIndex: 'z-20' },
+              { src: '/images/gallery/rattan-chair-890-orange.webp', rotate: '-rotate-6', translateY: 'translate-y-6 md:translate-y-8', zIndex: 'z-30' },
+              { src: '/images/gallery/drawer-with-keys-18000-aqua.webp', rotate: 'rotate-3', translateY: '-translate-y-4 md:-translate-y-6', zIndex: 'z-40' },
+              { src: '/images/gallery/platinum-dish-organizer-0088-blue.webp', rotate: '-rotate-6', translateY: 'translate-y-0 md:translate-y-2', zIndex: 'z-30' },
+              { src: '/images/gallery/rattan-chair-890-green.webp', rotate: 'rotate-12', translateY: 'translate-y-8 md:translate-y-12', zIndex: 'z-20' },
+              { src: '/images/gallery/rattan-chair-890-red.webp', rotate: '-rotate-6', translateY: 'translate-y-2 md:translate-y-4', zIndex: 'z-10' },
             ].map((item, index) => (
               <div 
                 key={index}
                 className={`w-16 sm:w-24 md:w-36 lg:w-48 bg-white p-1 sm:p-1.5 md:p-2 pb-4 sm:pb-6 md:pb-10 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
               >
-                <div className="w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
-                  <img src={item.src} alt="" className="w-[90%] h-auto object-contain" />
+                <div className="photo-box w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
+                  <img src={item.src} alt="" suppressHydrationWarning className="w-[90%] h-auto object-contain" />
                 </div>
               </div>
             ))}
@@ -75,20 +75,20 @@ export default function About() {
           {/* Top part: Text & Collage (Moved to Bottom) */}
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
             <div className="lg:w-1/3">
-              <h3 className="text-2xl md:text-3xl lg:text-4xl font-medium text-[#1A1A1A] leading-snug font-sans tracking-tight">
+              <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-[#1A1A1A] leading-snug font-sans tracking-tight">
                 Since 1996, Bunny creates durable, thoughtfully designed plastic products that turn every Filipino house into an organized, beautiful home.
-              </h3>
+              </h2>
             </div>
             <div className="lg:w-2/3 w-full">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 w-full">
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
-                  <img loading="lazy" src="/images/factory/factory1.webp" alt="BunnyPlastics Manufacturing Facility 1" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <div className="photo-box rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" suppressHydrationWarning width={960} height={1280} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 30vw, 90vw" srcSet="/images/factory/factory1-640.webp 640w, /images/factory/factory1.webp 960w" src="/images/factory/factory1.webp" alt="Bunny Plastics factory in the Philippines, photo 1" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
-                  <img loading="lazy" src="/images/factory/factory2.webp" alt="BunnyPlastics Manufacturing Facility 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <div className="photo-box rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" suppressHydrationWarning width={960} height={1280} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 30vw, 90vw" srcSet="/images/factory/factory2-640.webp 640w, /images/factory/factory2.webp 960w" src="/images/factory/factory2.webp" alt="Bunny Plastics factory in the Philippines, photo 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
-                <div className="rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
-                  <img loading="lazy" src="/images/factory/factory3.webp" alt="BunnyPlastics Manufacturing Facility 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <div className="photo-box rounded-4xl overflow-hidden shadow-lg aspect-4/3 border border-slate-100 hover:shadow-2xl transition-all">
+                  <img loading="lazy" suppressHydrationWarning width={960} height={1280} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 30vw, 90vw" srcSet="/images/factory/factory3-640.webp 640w, /images/factory/factory3.webp 960w" src="/images/factory/factory3.webp" alt="Bunny Plastics factory in the Philippines, photo 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                 </div>
               </div>
             </div>
@@ -105,12 +105,12 @@ export default function About() {
                  <div className="flex items-end -mr-10 md:-mr-16 translate-y-24 md:translate-y-40">
                     <img 
                       loading="lazy"
-                      src="/images/gallery/mega-bunny-brown.webp" 
+                      src="/images/gallery/mega-bunny-brown.webp" width={375} height={666} 
                       alt="Mega Bunny Brown" 
                       className="w-56 sm:w-72 md:w-80 lg:w-104 drop-shadow-2xl z-10 -mr-32 sm:-mr-40 md:-mr-56 lg:-mr-72" 
                     />
-                    <img 
-                      src="/images/gallery/mega-bunny-white.webp" 
+                    <img loading="lazy" 
+                      src="/images/gallery/mega-bunny-white.webp" width={375} height={666} 
                       alt="Mega Bunny White" 
                       className="w-64 sm:w-80 md:w-96 lg:w-120 drop-shadow-2xl z-20" 
                     />
@@ -121,13 +121,13 @@ export default function About() {
             {/* Mobile-Only Wardrobes (Centered in Mobile View) */}
             <div className="flex md:hidden w-full pt-8 justify-center items-center">
               <div className="flex items-end justify-center -mb-4">
-                <img 
-                  src="/images/gallery/mega-bunny-brown.webp" 
+                <img loading="lazy" 
+                  src="/images/gallery/mega-bunny-brown.webp" width={375} height={666} 
                   alt="Mega Bunny Brown" 
                   className="w-32 sm:w-40 h-auto drop-shadow-xl z-10 -mr-14" 
                 />
-                <img 
-                  src="/images/gallery/mega-bunny-white.webp" 
+                <img loading="lazy" 
+                  src="/images/gallery/mega-bunny-white.webp" width={375} height={666} 
                   alt="Mega Bunny White" 
                   className="w-36 sm:w-44 h-auto drop-shadow-xl z-20" 
                 />
@@ -137,7 +137,7 @@ export default function About() {
             {/* Content */}
             <div className="p-8 md:p-16 flex flex-col md:flex-row items-center justify-between relative z-10">
               <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left">
-                <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Umasenso Kasama ang Bunny!</h3>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Umasenso Kasama ang Bunny!</h2>
                 <p className="text-white mb-8 max-w-md text-sm md:text-base leading-relaxed">
                   Maging Bunny reseller ngayon, and let's make every Filipino home happy, one Bunny product at a time.
                 </p>

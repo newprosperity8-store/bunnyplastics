@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, ClipboardPlus } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link } from './ui/Link';
 import { useQuote } from '../context/QuoteContext';
 import { findPhoto, formatDimensions, photoAlt, type Product } from '../lib/catalog';
 import { QTY_TIERS } from '../lib/quote';
@@ -46,7 +46,7 @@ export function ProductGridCard({ product, color }: { product: Product; color?: 
   return (
     <div className="group relative flex flex-col text-center">
       <Link to={`/products/${product.id}`} className="flex flex-col items-center">
-        <div className="w-full aspect-[235/270] rounded-3xl bg-[#F1F3F6] flex items-center justify-center overflow-hidden">
+        <div className="photo-box w-full aspect-[235/270] rounded-3xl bg-[#F1F3F6] flex items-center justify-center overflow-hidden">
           <ProductPhoto
             loading="lazy"
             src={photo}
@@ -55,9 +55,9 @@ export function ProductGridCard({ product, color }: { product: Product; color?: 
             className="w-4/5 h-4/5 object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-105"
           />
         </div>
-        <h3 className="mt-6 md:mt-7 mb-1 text-2xl md:text-[1.75rem] leading-tight font-logo tracking-wide uppercase text-[#1A1A1A] transition-colors group-hover:text-primary">
+        <h2 className="mt-6 md:mt-7 mb-1 text-2xl md:text-[1.75rem] leading-tight font-logo tracking-wide uppercase text-[#1A1A1A] transition-colors group-hover:text-primary">
           {product.name}
-        </h3>
+        </h2>
         {product.code && <p className="text-sm font-bold tracking-[0.12em] text-slate-600">{product.code}</p>}
         {sizeText && <p className="mt-0.5 text-sm text-slate-400">{sizeText}</p>}
       </Link>

@@ -1,16 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ArrowRight, ArrowLeft, Upload, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
-import { 
-  getAllRegions, 
-  getProvincesByRegion, 
-  getAllMunicipalities, 
-  getMunicipalitiesByProvince, 
-  getBarangaysByMunicipality 
-} from '@aivangogh/ph-address';
+import { HeroPhoto } from '../components/HeroPhoto';
 import { SwipeRow } from '../components/SwipeRow';
 import { Select } from '../components/ui/Select';
 import { pageMeta } from '../lib/meta';
 
+/** Every Philippine region, province, city and barangay. Large, so it loads only once someone starts applying. */
+type AddressBook = typeof import('@aivangogh/ph-address');
 
 interface PartnerReason {
   /** Bunny illustration. */
@@ -81,19 +77,29 @@ export default function Resellers() {
   const [captchaNum1] = useState(() => Math.floor(Math.random() * 7) + 3);
   const [captchaNum2] = useState(() => Math.floor(Math.random() * 7) + 2);
 
-  const regions = useMemo(() => getAllRegions(), []);
-  const provinces = useMemo(() => formData.regionCode ? getProvincesByRegion(formData.regionCode) : [], [formData.regionCode]);
+  const [addressBook, setAddressBook] = useState<AddressBook | null>(null);
+  useEffect(() => {
+    if (currentStep === 0 || addressBook) return;
+    let isCurrent = true;
+    // If the connection drops, moving to another step tries again
+    import('@aivangogh/ph-address').then((book) => { if (isCurrent) setAddressBook(book); }, () => {});
+    return () => { isCurrent = false; };
+  }, [currentStep, addressBook]);
+
+  const regions = useMemo(() => addressBook?.getAllRegions() ?? [], [addressBook]);
+  const provinces = useMemo(() => formData.regionCode && addressBook ? addressBook.getProvincesByRegion(formData.regionCode) : [], [addressBook, formData.regionCode]);
   const cities = useMemo(() => {
+    if (!addressBook) return [];
     if (formData.provinceCode) {
-      return getMunicipalitiesByProvince(formData.provinceCode);
+      return addressBook.getMunicipalitiesByProvince(formData.provinceCode);
     }
     if (formData.regionCode && provinces.length === 0) {
       // e.g. NCR where there are no provinces
-      return getAllMunicipalities().filter(m => m.provinceCode === formData.regionCode || (m as { regionCode?: string }).regionCode === formData.regionCode);
+      return addressBook.getAllMunicipalities().filter(m => m.provinceCode === formData.regionCode || (m as { regionCode?: string }).regionCode === formData.regionCode);
     }
     return [];
-  }, [formData.provinceCode, formData.regionCode, provinces.length]);
-  const barangays = useMemo(() => formData.cityCode ? getBarangaysByMunicipality(formData.cityCode) : [], [formData.cityCode]);
+  }, [addressBook, formData.provinceCode, formData.regionCode, provinces.length]);
+  const barangays = useMemo(() => formData.cityCode && addressBook ? addressBook.getBarangaysByMunicipality(formData.cityCode) : [], [addressBook, formData.cityCode]);
 
   const validateStep = (step: number) => {
     if (step === 1) {
@@ -117,6 +123,10 @@ export default function Resellers() {
       }
     }
     if (step === 2) {
+      if (!addressBook) {
+        setError('The list of regions has not loaded yet. Please check your connection, go back one step and try again.');
+        return false;
+      }
       if (!formData.regionCode || (provinces.length > 0 && !formData.provinceCode) || (cities.length > 0 && !formData.cityCode) || (barangays.length > 0 && !formData.barangayCode) || !formData.storeAddress || !formData.zipCode) {
         setError('Please fill in all required location fields.');
         return false;
@@ -399,9 +409,9 @@ export default function Resellers() {
     <div className="flex flex-col w-full bg-white min-h-screen overflow-hidden">
       {/* Hero Section */}
       <section 
-        className="relative w-full min-h-[40vh] md:min-h-[50vh] bg-cover bg-center flex flex-col items-center justify-center pt-20" 
-        style={{ backgroundImage: "url('/images/banners/banner1.webp')" }}
+        className="relative w-full min-h-[40vh] md:min-h-[50vh] flex flex-col items-center justify-center pt-20"
       >
+        <HeroPhoto name="banner1" />
         <div className="absolute inset-0 bg-black/40 z-0"></div>
         <div className="flex flex-col items-center z-10 w-full text-center px-6">
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-logo text-white tracking-wide mb-4 relative z-0 uppercase drop-shadow-lg">
@@ -420,7 +430,7 @@ export default function Resellers() {
             
             {/* Why Partner With Us */}
             <div className="text-center mb-16 max-w-3xl">
-              <h3 className="text-3xl md:text-4xl font-logo text-[#212529] mb-6">Why Partner With Us?</h3>
+              <h2 className="text-3xl md:text-4xl font-logo text-[#212529] mb-6">Why Partner With Us?</h2>
               <p className="text-slate-600 text-lg">
                 We believe in growing together. As a trusted household name, we're here to support your business with products that families love and trust.
               </p>
@@ -437,7 +447,7 @@ export default function Resellers() {
                   <div className="flex items-center justify-center mb-6">
                     <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
                   </div>
-                  <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">{reason.title}</h4>
+                  <h3 className="text-xl font-bold text-[#1A1A1A] mb-4">{reason.title}</h3>
                   <p className="text-slate-600 leading-relaxed text-sm md:text-base">{reason.text}</p>
                 </div>
               ))}
@@ -452,12 +462,14 @@ export default function Resellers() {
                 <div className="absolute bottom-0 right-0 w-full h-full flex justify-end items-end">
                    <div className="flex items-end -mr-10 md:-mr-16 translate-y-24 md:translate-y-40">
                       <img 
-                        src="/images/gallery/mega-bunny-brown.webp" 
+                        loading="lazy"
+                        src="/images/gallery/mega-bunny-brown.webp" width={375} height={666} 
                         alt="Mega Bunny Brown" 
                         className="w-56 sm:w-72 md:w-80 lg:w-104 drop-shadow-2xl z-10 -mr-32 sm:-mr-40 md:-mr-56 lg:-mr-72" 
                       />
                       <img 
-                        src="/images/gallery/mega-bunny-white.webp" 
+                        loading="lazy"
+                        src="/images/gallery/mega-bunny-white.webp" width={375} height={666} 
                         alt="Mega Bunny White" 
                         className="w-64 sm:w-80 md:w-96 lg:w-120 drop-shadow-2xl z-20" 
                       />
@@ -469,12 +481,14 @@ export default function Resellers() {
               <div className="flex md:hidden w-full pt-8 justify-center items-center">
                 <div className="flex items-end justify-center -mb-4">
                   <img 
-                    src="/images/gallery/mega-bunny-brown.webp" 
+                    loading="lazy"
+                    src="/images/gallery/mega-bunny-brown.webp" width={375} height={666} 
                     alt="Mega Bunny Brown" 
                     className="w-32 sm:w-40 h-auto drop-shadow-xl z-10 -mr-14" 
                   />
                   <img 
-                    src="/images/gallery/mega-bunny-white.webp" 
+                    loading="lazy"
+                    src="/images/gallery/mega-bunny-white.webp" width={375} height={666} 
                     alt="Mega Bunny White" 
                     className="w-36 sm:w-44 h-auto drop-shadow-xl z-20" 
                   />
@@ -484,7 +498,7 @@ export default function Resellers() {
               {/* Content (with padding) */}
               <div className="p-8 md:p-16 flex flex-col md:flex-row items-center justify-between relative z-10">
                 <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left">
-                  <h3 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Umasenso Kasama ang Bunny!</h3>
+                  <h2 className="text-3xl md:text-4xl lg:text-5xl font-logo text-white mb-4">Umasenso Kasama ang Bunny!</h2>
                   <p className="text-white mb-8 max-w-md text-sm md:text-base leading-relaxed">
                     Maging Bunny reseller ngayon, and let's make every Filipino home happy, one Bunny product at a time.
                   </p>
@@ -524,7 +538,7 @@ export default function Resellers() {
                 
                 {/* STEP 1: Personal Details */}
                 {currentStep === 1 && (
-                  <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="animate-subtle-fade">
                     <h3 className="text-2xl font-bold text-[#1A1A1A] mb-6">Personal & Store Details</h3>
                     <p className="text-slate-500 mb-8">Please provide your contact information and store name.</p>
                     
@@ -559,7 +573,7 @@ export default function Resellers() {
 
                 {/* STEP 2: Location Details */}
                 {currentStep === 2 && (
-                  <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="animate-subtle-fade">
                     <h3 className="text-2xl font-bold text-[#1A1A1A] mb-6">Location Details</h3>
                     <p className="text-slate-500 mb-8">Where is your store located?</p>
                     
@@ -573,12 +587,13 @@ export default function Resellers() {
                             value: r.psgcCode, 
                             label: r.name === 'National Capital Region' ? 'National Capital Region (Metro Manila)' : r.name 
                           }))}
-                          placeholder="Select Region"
+                          placeholder={addressBook ? 'Select Region' : 'Loading regions…'}
+                          disabled={!addressBook}
                         />
                       </div>
 
                       {provinces.length > 0 && (
-                        <div className="flex flex-col animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div className="flex flex-col animate-subtle-fade">
                           <label className="text-sm font-bold text-slate-700 mb-2 tracking-wide">PROVINCE<span className="text-red-500">*</span></label>
                           <Select 
                             value={formData.provinceCode} 
@@ -629,7 +644,7 @@ export default function Resellers() {
 
                 {/* STEP 3: Business Documents */}
                 {currentStep === 3 && (
-                  <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="animate-subtle-fade">
                     <h3 className="text-2xl font-bold text-[#1A1A1A] mb-6">Business Documents</h3>
                     <p className="text-slate-500 mb-8">Please upload clear copies of your documents (PDF/JPEG).</p>
                     
@@ -688,7 +703,7 @@ export default function Resellers() {
                 <div className="mt-12 pt-8 border-t border-slate-100">
                   
                   {error && (
-                    <div className="mb-6 bg-red-50 border border-red-100 text-red-700 px-5 py-3 rounded-full text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2">
+                    <div className="mb-6 bg-red-50 border border-red-100 text-red-700 px-5 py-3 rounded-full text-sm font-medium flex items-center gap-3 animate-subtle-fade">
                       <div className="w-5 h-5 shrink-0 rounded-full bg-red-200 flex items-center justify-center text-red-700 text-xs font-bold">!</div>
                       {error}
                     </div>
@@ -736,7 +751,7 @@ export default function Resellers() {
 
       {/* Submission Progress / Status Modal */}
       {submissionModal.isOpen && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-subtle-fade">
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl flex flex-col items-center text-center">
             {submissionModal.status === 'compressing' && (
               <>

@@ -52,8 +52,9 @@ export function QuoteDrawer() {
       
       {/* Main Drawer */}
       <div 
-        className={`fixed inset-y-0 right-0 w-full md:w-100 bg-white shadow-2xl z-100 flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isQuoteOpen ? 'translate-x-0' : 'translate-x-full'
+        inert={!isQuoteOpen}
+        className={`fixed inset-y-0 right-0 w-full md:w-100 bg-white z-100 flex flex-col transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isQuoteOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between p-6 border-b border-slate-100">
@@ -92,8 +93,8 @@ export function QuoteDrawer() {
             items.map((item) => (
               <div key={item.id} className="flex flex-col gap-4 p-4 border border-slate-100 rounded-2xl bg-slate-50/50">
                 <div className="flex gap-4">
-                  <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center p-2 border border-slate-100 shrink-0">
-                    <ProductPhoto compact src={item.image} alt={item.name} className="w-full h-full object-contain mix-blend-multiply" />
+                  <div className="photo-box w-20 h-20 bg-white rounded-xl flex items-center justify-center p-2 border border-slate-100 shrink-0">
+                    <ProductPhoto compact loading="lazy" src={item.image} alt={item.name} className="w-full h-full object-contain mix-blend-multiply" />
                   </div>
 
                   <div className="flex-1 min-w-0 flex flex-col">
@@ -145,6 +146,7 @@ export function QuoteDrawer() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative animate-subtle-fade flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             <button 
               onClick={() => setShowQuoteModal(false)}
+              aria-label="Close quote request"
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
             >
               <X className="w-6 h-6" />
@@ -192,7 +194,7 @@ export function QuoteDrawer() {
                       value={details[key]}
                       onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
                       placeholder={placeholder}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm transition-colors focus:outline-none focus:border-primary"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-[16px] transition-colors focus:outline-none focus:border-primary"
                     />
                   </div>
                 ))}

@@ -1,11 +1,14 @@
-import { Outlet, Link, useLocation } from 'react-router';
+import { Outlet, useLocation, useNavigation } from 'react-router';
 import { Menu, X, ClipboardList, ArrowRight, Megaphone, Search } from 'lucide-react';
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { CONTACT } from '../constants/site';
 import { useQuote } from '../context/QuoteContext';
 import { QuoteDrawer } from '../components/QuoteDrawer';
+import { PageSkeleton } from '../components/PageSkeleton';
 import { SearchBar } from '../components/SearchBar';
 import { Button } from '../components/ui/Button';
+import { Link } from '../components/ui/Link';
+import { useFadeOnChange } from '../lib/useFadeOnChange';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -62,6 +65,12 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     };
   }, [isMobileMenuOpen, isQuoteOpen]);
 
+  // The page being opened, while its code is still on the way
+  const opening = useNavigation().location?.pathname;
+  const mainRef = useRef<HTMLElement>(null);
+  // Categories share one page: moving between them fades the products, not everything
+  useFadeOnChange(mainRef, location.pathname.replace(/^\/products\/category\/.*/, '/products'));
+
   const isQuotePage = location.pathname === '/quote';
   const isWhiteBgPage = location.pathname.startsWith('/resellers') || location.pathname.startsWith('/products') || location.pathname.startsWith('/about');
 
@@ -69,13 +78,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <div className={`min-h-screen flex flex-col relative ${isWhiteBgPage ? 'bg-white' : 'bg-background'}`}>
       {!isQuotePage && (
         <>
-          <header className="sticky top-0 z-50 w-full flex flex-col">
+          <header className="site-header sticky top-0 z-50 w-full flex flex-col">
             {/* Announcement Strip */}
             <div className="w-full bg-primary text-white py-2 flex items-center justify-center text-[10px] md:text-xs font-bold tracking-widest uppercase relative z-50">
               <Megaphone size={14} className="mr-2 inline-block" />
               <span>
                 We're looking for resellers{' '}
-                <Link to="/resellers" className="underline hover:text-slate-200 transition-colors">
+                <Link to="/resellers" className="inline-block py-2 -my-2 underline hover:text-slate-200 transition-colors">
                   Apply Here
                 </Link>
               </span>
@@ -150,11 +159,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             aria-label="Search products"
             aria-hidden={!isSearchOpen}
             inert={!isSearchOpen}
-            className={`xl:hidden fixed top-0 inset-x-0 z-100 bg-white shadow-2xl rounded-b-[2rem] px-5 pt-6 pb-7 transition-transform duration-500 ${isSearchOpen ? 'translate-y-0' : '-translate-y-full'}`}
+            className={`xl:hidden fixed top-0 inset-x-0 z-100 bg-white rounded-b-[2rem] px-5 pt-6 pb-7 transition-[translate,box-shadow] duration-500 ${isSearchOpen ? 'translate-y-0 shadow-2xl' : '-translate-y-full'}`}
           >
             <div className="max-w-xl mx-auto flex items-center gap-3">
               <div className="flex-1">
-                {isSearchOpen && <SearchBar size="compact" autoFocus />}
+                {isSearchOpen && <SearchBar size="compact" inSheet />}
               </div>
               <button
                 onClick={() => setSearchOpenOn(null)}
@@ -176,8 +185,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
           {/* Side Drawer Menu */}
           <div 
-            className={`fixed top-0 left-0 h-full w-[85vw] max-w-100 bg-white z-100 shadow-2xl flex flex-col px-8 md:px-10 py-10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+            inert={!isMobileMenuOpen}
+            className={`fixed top-0 left-0 h-full w-[85vw] max-w-100 bg-white z-100 flex flex-col px-8 md:px-10 py-10 overflow-y-auto transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isMobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
             }`}
           >
             {/* Close Button */}
@@ -210,6 +220,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   <Link 
                     key={item.path} 
                     to={item.path}
+                    viewTransition={false}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="relative text-2xl md:text-3xl font-bold text-foreground uppercase tracking-widest hover:text-primary flex items-center group w-max transition-all duration-500"
                     style={{
@@ -238,6 +249,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   </h4>
                   <Link 
                     to="/resellers" 
+                    viewTransition={false}
                     className="text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest hover:text-primary flex items-center mt-3 w-max transition-colors"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
@@ -246,7 +258,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 </div>
                 {/* Image */}
                 <div className="absolute -right-8 -bottom-4 h-[130%] w-3/5 z-0 pointer-events-none">
-                  <img src="/images/gallery/mega-bunny-white.webp" alt="White Cabinet" className="w-full h-full object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]" />
+                  <img src="/images/gallery/mega-bunny-white.webp" alt="" loading="lazy" className="w-full h-full object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]" />
                 </div>
               </div>
             </div>
@@ -262,15 +274,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         </header>
       )}
 
-      <main className="flex-1 flex flex-col">
+      <main ref={mainRef} className="flex-1 flex flex-col">
         {children}
       </main>
+      {opening !== undefined && opening !== location.pathname && <PageSkeleton pathname={opening} />}
 
       <footer className="relative bg-[#1A1A1A] pt-32 pb-12 mt-32 text-white rounded-t-[40px] md:rounded-t-[80px]">
         {/* Popping out logo */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 aspect-square bg-white rounded-full flex items-center justify-center p-2 shadow-2xl">
           <Link to="/" className="w-full h-full flex items-center justify-center rounded-full overflow-hidden">
-            <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="w-full h-full object-contain rounded-full" />
+            <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" loading="lazy" className="w-full h-full object-contain rounded-full" />
           </Link>
         </div>
 
@@ -305,7 +318,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               </p>
               <div className="flex flex-col items-center lg:items-end gap-1 text-sm text-slate-300">
                 <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
-                  <img src="/images/icons/facebook_icon.webp" alt="" className="w-6 h-6 object-contain" />
+                  <img src="/images/icons/facebook_icon.webp" alt="" width={96} height={96} loading="lazy" className="w-6 h-6 object-contain" />
                   Facebook Messenger
                 </a>
                 <a href={CONTACT.instagram.href} aria-label={`Instagram ${CONTACT.instagram.label}`} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">

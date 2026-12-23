@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { ChevronRight, Quote, ArrowLeft, ArrowRight, ClipboardList, Store } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link } from '../components/ui/Link';
 import { ProductCard } from '../components/ProductCard';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { HeroPhoto } from '../components/HeroPhoto';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { RequestQuoteButton } from '../components/RequestQuoteButton';
 import { SearchBar } from '../components/SearchBar';
@@ -11,7 +12,6 @@ import { TypedTagline } from '../components/TypedTagline';
 import { useCatalog } from '../context/CatalogContext';
 import { findPhoto, photoAlt } from '../lib/catalog';
 import { pageMeta } from '../lib/meta';
-import { photoUrl } from '../lib/photos';
 
 /** The hero types these out one after another. The first one is the page heading for search engines. */
 const TAGLINES = [
@@ -48,7 +48,7 @@ const CHAIR_CARD_COLORS = ['Green', 'White', 'Beige', 'Orange'];
 
 export const meta = () => pageMeta({
   title: 'Plastic Furniture & Houseware Manufacturer, Philippines',
-  description: 'Making Filipino homes happy since 1996. Factory-direct plastic chairs, tables, drawers, cabinets and storage boxes for resellers and bulk buyers in the Philippines.',
+  description: 'Making Filipino homes happy since 1996. Factory-direct plastic chairs, tables, drawers, cabinets and storage boxes, wholesale across the Philippines.',
   path: '/',
 });
 
@@ -78,41 +78,6 @@ export default function Home() {
   const [selectedMegaBunny, setSelectedMegaBunny] = useState(megaVariants[0]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const testimonialsRef = useRef<HTMLDivElement>(null);
-  const bestsellersRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = bestsellersRef.current;
-    if (!el) return;
-    let animationFrameId: number;
-    let isHovered = false;
-
-    const handleMouseEnter = () => { isHovered = true; };
-    const handleMouseLeave = () => { isHovered = false; };
-
-    el.addEventListener('mouseenter', handleMouseEnter);
-    el.addEventListener('mouseleave', handleMouseLeave);
-
-    const scroll = () => {
-      if (el && !isHovered) {
-        if (el.scrollLeft >= el.scrollWidth / 2) {
-          el.scrollLeft = 0;
-        } else {
-          el.scrollLeft += 1;
-        }
-      }
-      animationFrameId = requestAnimationFrame(scroll);
-    };
-
-    if (window.innerWidth >= 768) {
-      animationFrameId = requestAnimationFrame(scroll);
-    }
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      el.removeEventListener('mouseenter', handleMouseEnter);
-      el.removeEventListener('mouseleave', handleMouseLeave);
-    };
-  }, []);
 
   const testimonials = [
     {
@@ -169,17 +134,7 @@ export default function Home() {
     <div className="flex flex-col w-full bg-background">
       {/* On md+ the bottom padding reserves room for the BUNNY lettering, so the two never overlap */}
       <section className="relative w-full min-h-[90vh] -mt-20 pt-24 pb-24 md:pb-[calc(min(13rem,20vh)*0.45+3.5vw)] flex items-center">
-        <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner1-portrait.webp" />
-          <img
-            src="/images/banners/banner1.webp"
-            srcSet="/images/banners/banner1-1280.webp 1280w, /images/banners/banner1.webp 1920w"
-            sizes="100vw"
-            alt=""
-            fetchPriority="high"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        </picture>
+        <HeroPhoto name="banner1" />
         <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
 
         <div className="relative flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6 z-30 text-center text-background">
@@ -222,11 +177,11 @@ export default function Home() {
             <SwipeRow label="categories" className="md:mx-0 md:px-0 md:gap-8 md:flex-wrap md:justify-center" controlsClassName="md:hidden">
               {shownCategories.map((cat, idx) => (
                 <Link 
-                  to={`/products?category=${cat.id}`} 
+                  to={`/products/category/${cat.id}`} 
                   key={idx} 
                   className="w-[calc((100%-var(--gutter))/2)] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)] bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
-                  <div className="w-full aspect-square flex items-center justify-center mb-3 md:mb-6 transition-transform duration-500 group-hover:-translate-y-2">
+                  <div className="photo-box w-full aspect-square rounded-3xl flex items-center justify-center mb-3 md:mb-6 transition-transform duration-500 group-hover:-translate-y-2">
                     {cat.src
                       ? <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 43vw" src={cat.src} alt={cat.name} className="w-full h-full object-contain mix-blend-multiply" />
                       : <CategoryIcon id={cat.id} className="w-3/5 h-3/5 text-slate-400" />}
@@ -288,7 +243,7 @@ export default function Home() {
                 key={index}
                 className={`${item.widthClass} bg-white p-1.5 sm:p-2 md:p-3 pb-6 sm:pb-8 md:pb-12 border border-[#E5E5E5] shrink-0 ${item.rotate} ${item.translateY} ${item.zIndex}`}
               >
-                <div className="w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
+                <div className="photo-box w-full aspect-square bg-[#F5F2F0] flex items-center justify-center overflow-hidden">
                   <ProductPhoto loading="lazy" sizes="(min-width: 1024px) 20rem, 33vw" src={item.src} alt="" className="w-[90%] h-auto object-contain drop-shadow-sm" />
                 </div>
               </div>
@@ -319,7 +274,7 @@ export default function Home() {
 
           {/* Desktop & Tablet Header (Single Line - Bigger with original letter spacing) */}
           <div className="hidden md:flex flex-col items-center justify-center mb-10 text-center relative">
-            <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] xl:text-[12rem] leading-[0.85] font-logo tracking-normal uppercase pointer-events-none select-none whitespace-nowrap pb-8 text-white">
+            <h2 className="text-[min(15.5vw,12rem)] leading-[0.85] font-logo tracking-normal uppercase pointer-events-none select-none whitespace-nowrap pb-8 text-white">
               OUR BESTSELLERS
             </h2>
           </div>
@@ -339,7 +294,7 @@ export default function Home() {
                 <div className="w-full bg-white rounded-[2.5rem] p-4 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all border-2 border-transparent group-hover:border-slate-200">
                   
                   {/* Image Container */}
-                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
+                  <div className="photo-box w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
                     <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   
@@ -362,15 +317,16 @@ export default function Home() {
           </div>
 
           {/* Desktop & Tablet Full-Width Seamless Marquee (outside container for edge-to-edge) */}
-          <div 
-            ref={bestsellersRef}
-            className="hidden md:flex overflow-x-hidden scrollbar-none gap-8 pb-16 pt-4 w-full items-start"
-          >
+          <div className="marquee-row hidden md:block overflow-x-hidden motion-reduce:overflow-x-auto w-full">
+            {/* The list runs twice, and the row slides by exactly one list, so the loop never shows a seam */}
+            <div className="animate-marquee flex w-max items-start pb-16 pt-4" style={{ animationDuration: `${bestsellers.length * 6}s` }}>
             {[...bestsellers, ...bestsellers].map((item, idx) => (
               <Link 
                 to={`/products/${item.id}`}
                 key={idx} 
-                className={`w-[320px] shrink-0 flex flex-col cursor-pointer group ${(idx % bestsellers.length) % 2 === 1 ? 'mt-16 md:mt-24' : ''}`}
+                aria-hidden={idx >= bestsellers.length || undefined}
+                tabIndex={idx >= bestsellers.length ? -1 : undefined}
+                className={`w-[320px] mr-8 shrink-0 flex flex-col cursor-pointer group ${(idx % bestsellers.length) % 2 === 1 ? 'mt-16 md:mt-24' : ''}`}
               >
                 {/* External Number */}
                 <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
@@ -379,7 +335,7 @@ export default function Home() {
                 <div className="w-full bg-white rounded-[2.5rem] p-5 flex flex-col items-center group overflow-hidden relative shadow-sm aspect-4/5 transition-all border-2 border-transparent group-hover:border-[#1A1A1A] group-hover:scale-105">
                   
                   {/* Image Container */}
-                  <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
+                  <div className="photo-box w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
                     <ProductPhoto loading="lazy" sizes="240px" src={item.mainImage} alt={photoAlt(item, item.mainImage)} className="object-contain w-3/4 h-3/4 transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   
@@ -396,6 +352,7 @@ export default function Home() {
                 </div>
               </Link>
             ))}
+            </div>
           </div>
 
           {/* WAVY SVG BOTTOM CUTOUT RESTORED */}
@@ -414,11 +371,12 @@ export default function Home() {
           
           {/* Image Composition */}
           <div className="relative w-full aspect-square max-h-72 sm:max-h-96 lg:max-h-none flex items-center justify-center my-2 lg:my-0 order-1 lg:order-2">
-            <img 
-              key={selectedMegaBunny.name}
-              src={photoUrl(selectedMegaBunny.src, 1600)}
+            <ProductPhoto
+              loading="lazy"
+              src={selectedMegaBunny.src}
+              sizes="(min-width: 1024px) 50vw, 24rem"
               alt={`Mega Bunny ${selectedMegaBunny.name}`} 
-              className="relative z-10 h-[80%] sm:h-[92%] md:h-[110%] lg:h-[126%] w-auto max-w-none object-contain drop-shadow-2xl animate-subtle-fade" 
+              className="relative z-10 h-[80%] sm:h-[92%] md:h-[110%] lg:h-[126%] w-auto max-w-none object-contain drop-shadow-2xl photo-fade" 
             />
           </div>
 
@@ -506,7 +464,7 @@ export default function Home() {
           {moreDrawers.map((product) => <ProductCard key={product.id} product={product} />)}
         </SwipeRow>
         <div className="flex justify-center mt-8 sm:mt-12">
-          <Link to="/products?category=drawers" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
+          <Link to="/products/category/drawers" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
             View All Drawers & Cabinets
             <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -518,11 +476,12 @@ export default function Home() {
         <div className="container mx-auto px-6 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           
           <div className="relative w-full aspect-square flex items-center justify-center my-6 lg:my-0">
-            <img 
-              key={selectedVariant.name}
-              src={photoUrl(selectedVariant.src, 800)}
+            <ProductPhoto
+              loading="lazy"
+              src={selectedVariant.src}
+              sizes="(min-width: 1024px) 45vw, 90vw"
               alt={`890 ${selectedVariant.name}`} 
-              className="relative z-10 h-full md:h-[110%] w-auto max-w-none object-contain drop-shadow-2xl scale-[1.1] translate-x-[-15%] translate-y-[10%] animate-subtle-fade" 
+              className="relative z-10 h-full md:h-[110%] w-auto max-w-none object-contain drop-shadow-2xl scale-[1.1] translate-x-[-15%] translate-y-[10%] photo-fade" 
             />
 
             <svg 
@@ -595,7 +554,7 @@ export default function Home() {
         </SwipeRow>
 
         <div className="flex justify-center mt-12">
-          <Link to="/products?category=chairs" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
+          <Link to="/products/category/chairs" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
             View All Chairs
             <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
           </Link>

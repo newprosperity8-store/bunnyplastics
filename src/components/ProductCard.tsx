@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link } from './ui/Link';
 import { useCatalog } from '../context/CatalogContext';
 import { photoAlt, type Product } from '../lib/catalog';
 import { ProductPhoto } from './ProductPhoto';
@@ -9,7 +9,7 @@ export function ProductCard({ product, image = product.mainImage }: { product: P
 
   return (
     <Link to={`/products/${product.id}`} className="group w-full sm:w-[calc((100%-var(--gutter))/2)] lg:w-auto bg-white rounded-[2.5rem] p-4 flex flex-col items-center overflow-hidden relative shadow-sm aspect-4/5 transition-all border-2 border-transparent hover:border-primary">
-      <div className="w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
+      <div className="photo-box w-full min-h-0 bg-[#F5F5F5] rounded-3xl grow flex items-center justify-center mb-4 overflow-hidden relative transition-all">
         <ProductPhoto
           loading="lazy"
           src={image}

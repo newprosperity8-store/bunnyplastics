@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { data, Link } from 'react-router';
+import { data } from 'react-router';
 import type { Route } from './+types/ProductDetail';
 import { ChevronDown, ChevronLeft, ChevronRight, ClipboardPlus } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
@@ -7,6 +7,7 @@ import { ProductPhoto } from '../components/ProductPhoto';
 import { QuantityPicker } from '../components/QuantityPicker';
 import { SwipeRow } from '../components/SwipeRow';
 import { Button } from '../components/ui/Button';
+import { Link } from '../components/ui/Link';
 import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
 import { useCatalog } from '../context/CatalogContext';
@@ -15,6 +16,7 @@ import { findPhoto, formatDimensions, photoAlt, type Product, type ProductSize }
 import { loadCatalog } from '../lib/catalog.server';
 import { QTY_TIERS } from '../lib/quote';
 import { pageMeta } from '../lib/meta';
+import { breadcrumbs, productDetails } from '../lib/schema';
 import { formatUnits } from '../utils/quoteEmail';
 import { NotFoundMessage, notFoundMeta } from './NotFound';
 
@@ -28,12 +30,24 @@ export async function loader({ params }: Route.LoaderArgs) {
 export const clientLoader = () => null;
 
 export const meta: Route.MetaFunction = ({ params, matches }) => {
-  const product = matches[0].loaderData.products.find(p => p.id === params.id);
+  const { products, categories } = matches[0].loaderData;
+  const product = products.find(p => p.id === params.id);
   if (!product) return notFoundMeta('Product');
+  const category = categories.find(c => c.id === product.category)?.name ?? product.category;
   return pageMeta({
     title: `${product.name}${product.code ? ` ${product.code}` : ''}: Wholesale Philippines`,
     description: `${product.intro}${product.sizes.length === 1 ? ` ${formatDimensions(product.sizes[0])}.` : ''} Request a wholesale or bulk quote from Bunny.`,
     path: `/products/${product.id}`,
+    // Products without a photo keep the Bunny logo as their preview
+    image: product.mainImage ? { path: `/share/${product.id}.jpg`, alt: photoAlt(product, product.mainImage) } : undefined,
+    schema: [
+      breadcrumbs([
+        { name: 'Home', path: '/' },
+        { name: category, path: `/products/category/${product.category}` },
+        { name: product.name, path: `/products/${product.id}` },
+      ]),
+      productDetails(product, category),
+    ],
   });
 };
 
@@ -109,23 +123,23 @@ function ProductView({ product }: { product: Product }) {
     <div className="container mx-auto px-4 md:px-8 py-8 md:py-16 min-h-screen">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500 font-medium">
         <ol className="flex flex-wrap items-center gap-2">
-          <li><Link to="/" className="hover:text-primary transition-colors">Home</Link></li>
+          <li><Link to="/" className="inline-block py-2 hover:text-primary transition-colors">Home</Link></li>
           <li aria-hidden>/</li>
-          <li><Link to={`/products?category=${product.category}`} className="hover:text-primary transition-colors">{category}</Link></li>
+          <li><Link to={`/products/category/${product.category}`} className="inline-block py-2 hover:text-primary transition-colors">{category}</Link></li>
           <li aria-hidden>/</li>
           <li aria-current="page" className="text-[#1A1A1A] font-semibold">{product.name}</li>
         </ol>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-24 items-start">
         {/* Product Images */}
-        <div className="space-y-6 lg:col-span-5">
-          <Link to={`/products?category=${product.category}`} className="inline-flex items-center justify-center px-6 py-2 border border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-[10px] md:text-xs tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group w-max">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
+          <Link to={`/products/category/${product.category}`} className="inline-flex items-center justify-center px-6 py-2 border border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-[10px] md:text-xs tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group w-max">
             <ChevronLeft className="mr-2 w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             BACK TO PRODUCTS
           </Link>
           <div 
-            className={`relative aspect-square bg-white rounded-3xl shadow-sm border border-slate-100 p-8 md:p-12 lg:p-16 flex items-center justify-center overflow-hidden group ${!activeImage ? '' : isZooming ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
+            className={`photo-box aspect-square bg-white rounded-3xl shadow-sm border border-slate-100 p-8 md:p-12 lg:p-16 flex items-center justify-center overflow-hidden group ${!activeImage ? '' : isZooming ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
             onClick={() => setIsZooming(!isZooming && activeImage !== '')}
             onMouseLeave={() => setIsZooming(false)}
             onMouseMove={handleMouseMove}
@@ -165,7 +179,7 @@ function ProductView({ product }: { product: Product }) {
                   <button 
                     key={thumbnailStartIndex + idx}
                     onClick={() => setPickedImage(img)}
-                    className={`aspect-square bg-white rounded-2xl shadow-sm border p-2 flex items-center justify-center transition-all ${activeImage === img ? 'border-[#1A1A1A] ring-2 ring-[#1A1A1A]/20' : 'border-slate-100 hover:border-slate-300'}`}
+                    className={`photo-box aspect-square bg-white rounded-2xl shadow-sm border p-2 flex items-center justify-center transition-all ${activeImage === img ? 'border-[#1A1A1A] ring-2 ring-[#1A1A1A]/20' : 'border-slate-100 hover:border-slate-300'}`}
                   >
                     <ProductPhoto compact loading="lazy" src={img} alt={`${product.name} thumbnail ${thumbnailStartIndex + idx + 1}`} className="w-full h-full object-contain mix-blend-multiply" />
                   </button>
@@ -185,7 +199,7 @@ function ProductView({ product }: { product: Product }) {
         </div>
 
         {/* Product Info */}
-        <div className="flex flex-col pt-4 lg:pt-0 lg:col-span-7">
+        <div className="min-w-0 flex flex-col pt-4 lg:pt-0 lg:col-span-7">
           <div className="mb-2">
              <span className="text-sm font-semibold text-slate-600">Bunny® · Since 1996</span>
           </div>
@@ -196,7 +210,7 @@ function ProductView({ product }: { product: Product }) {
             {size && <SpecRow label="Dimensions">{formatDimensions(size)}</SpecRow>}
             {size?.capacity && <SpecRow label="Capacity">{size.capacity}</SpecRow>}
             <SpecRow label="Category">
-              <Link to={`/products?category=${product.category}`} className="hover:text-primary transition-colors">{category}</Link>
+              <Link to={`/products/category/${product.category}`} className="inline-block py-1 -my-1 hover:text-primary transition-colors">{category}</Link>
             </SpecRow>
           </dl>
 
@@ -311,7 +325,7 @@ function ProductView({ product }: { product: Product }) {
           </SwipeRow>
 
           <div className="flex justify-center mt-12">
-            <Link to={`/products?category=${product.category}`} className="inline-flex items-center justify-center px-8 py-3 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
+            <Link to={`/products/category/${product.category}`} className="inline-flex items-center justify-center px-8 py-3 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
               View All {category}
               <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>

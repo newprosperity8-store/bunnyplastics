@@ -97,7 +97,7 @@ export function QuantityPicker({ qty, productName, onChange, size = 'compact' }:
               }
             }}
             onBlur={() => setDraft(null)}
-            className={cn('flex-1 min-w-0 rounded-full border border-slate-200 bg-white text-sm font-bold text-[#1A1A1A] placeholder:font-medium placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:outline-none focus:border-[#1A1A1A]', styles.input)}
+            className={cn('flex-1 min-w-0 rounded-full border border-slate-200 bg-white text-[16px] font-bold text-[#1A1A1A] placeholder:font-medium placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:outline-none focus:border-[#1A1A1A]', styles.input)}
           />
           <span className="text-sm font-semibold text-slate-500">units</span>
         </div>

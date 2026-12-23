@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Fonts come from our own site, so no visitor waits on Google's servers. root.tsx loads both early. */
+@font-face {
+  font-family: "Quicksand";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/quicksand-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bebas Neue";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/bebas-neue-latin.woff2") format("woff2");
+}
+
 @theme {
   --font-heading: "Quicksand", sans-serif;
   --font-logo: "Bebas Neue", sans-serif;
@@ -91,6 +105,77 @@
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
+  .marquee-row:is(:hover, :focus-within) .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
+/*
+ * Skeletons. A "photo-box" holds one photo and covers it with a soft sheen until it has loaded, then the
+ * cover fades away. A script in root.tsx marks each photo with data-loaded, even before React starts.
+ */
+@layer components {
+  @keyframes sheen {
+    from { transform: translateX(-100%); }
+    45%, to { transform: translateX(100%); }
+  }
+  .skeleton, .photo-box {
+    --skeleton: #eef0f3;
+    position: relative;
+  }
+  .skeleton {
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--skeleton);
+  }
+  .photo-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: var(--skeleton);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 700ms var(--ease-premium);
+  }
+  .photo-box:has(> img:not([data-loaded])) {
+    overflow: clip;
+    &::before { opacity: 1; }
+  }
+  .skeleton::after, .photo-box:has(> img:not([data-loaded]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.75) 50%, transparent 80%);
+    /* Ends after a minute, so a photo far down the page never keeps a phone busy */
+    animation: sheen 2.2s ease-in-out 27 both;
+  }
+
+  /* Large cut-out photos without a box simply fade in once loaded */
+  .photo-fade:not([data-loaded]) { opacity: 0; }
+  .photo-fade[data-loaded] { animation: subtleFade 700ms var(--ease-premium); }
+
+  /* The skeleton of the next page waits a moment, so quick page changes never flash it */
+  .page-skeleton { animation: subtleFade 300ms ease 180ms both; }
+}
+
+/*
+ * Page transitions. The old page fades out, then the new one fades in, while the header stays still.
+ * The browser fades two pictures of the page on the graphics chip, so it stays smooth on slow phones.
+ */
+.site-header { view-transition-name: site-header; }
+
+/* The new page can be used straight away, even while it is still fading in */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: pageOut 320ms ease both; }
+::view-transition-new(root) { animation: subtleFade 700ms var(--ease-premium) 200ms both; }
+::view-transition-group(site-header), ::view-transition-new(site-header) { animation: none; }
+::view-transition-old(site-header) { display: none; }
+@keyframes pageOut {
+  to { opacity: 0; }
 }
 
 /* Custom Scrollbar for Select Dropdowns */
@@ -113,5 +198,9 @@
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
   }
 }

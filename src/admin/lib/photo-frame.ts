@@ -68,8 +68,10 @@ export async function framePhoto(original: Buffer, options?: SharpOptions): Prom
   const side = Math.ceil(Math.max(cropWidth, cropHeight) / FILL);
   const left = Math.floor((side - cropWidth) / 2);
   const top = Math.floor((side - cropHeight) / 2);
-  return sharp(cropped, { raw: { width: cropWidth, height: cropHeight, channels: 4 } }).extend({
+  // Finished as pixels first: sharp always pads after resizing, so a later resize() would come out far too large
+  const square = await sharp(cropped, { raw: { width: cropWidth, height: cropHeight, channels: 4 } }).extend({
     left, right: side - cropWidth - left, top, bottom: side - cropHeight - top,
     background: { r: bgR, g: bgG, b: bgB, alpha: bgA / 255 },
-  });
+  }).toBuffer();
+  return sharp(square, { raw: { width: side, height: side, channels: 4 } });
 }
