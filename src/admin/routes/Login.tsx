@@ -4,7 +4,8 @@ import { Button } from '../../components/ui/Button';
 import { createSupabaseServer } from '../../lib/supabase.server';
 import { AuthCard } from '../components/AuthCard';
 import { Field, inputClass, Notice } from '../components/ui';
-import { assertSameOrigin, readSession } from '../lib/auth.server';
+import { assertSameOrigin } from '../../lib/same-origin.server';
+import { readSession } from '../lib/auth.server';
 import { adminMeta } from '../lib/http';
 import { adminUrl } from '../paths';
 

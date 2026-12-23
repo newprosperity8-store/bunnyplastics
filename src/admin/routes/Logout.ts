@@ -1,6 +1,7 @@
 import { redirect } from 'react-router';
 import type { Route } from './+types/Logout';
-import { assertSameOrigin, notFound, readSession } from '../lib/auth.server';
+import { assertSameOrigin } from '../../lib/same-origin.server';
+import { notFound, readSession } from '../lib/auth.server';
 import { adminUrl } from '../paths';
 
 export const loader = () => { throw notFound(); };

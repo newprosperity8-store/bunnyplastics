@@ -7,7 +7,7 @@ A modern, high-performance web application and digital product catalog for **Bun
 - **Product Showcase & Catalog**: Filterable catalog by categories (Chairs, Drawers, Dish Cabinets, Storage Boxes, Tables) and color swatches.
 - **Product Detail Views**: Interactive product image galleries, color selection, specification charts, and request-for-quote triggers.
 - **Reseller Application System**: Multi-step distributor/reseller onboarding form with automatic Philippine address dropdowns (`@aivangogh/ph-address`), client-side image compression, 10MB file limits, and real-time progress modal.
-- **Google Apps Script Integration**: Submissions dynamically stream to Google Sheets and Google Drive with instant email notification.
+- **Google Apps Script Integration**: Submissions dynamically stream to Google Sheets and Google Drive with instant email notification. Our server checks and signs each application first; the script side is in `scripts/reseller-form.gs`.
 - **Performance Optimized**: Route-based code splitting (`React.lazy` + `Suspense`), WebP asset compression, and modular Rollup vendor chunking.
 - **SEO & Security Hardened**: OpenGraph tags, CSP HTTPS enforcement, and responsive UI.
 

@@ -1,4 +1,5 @@
 import { data } from 'react-router';
+import { assertSameOrigin } from '../../lib/same-origin.server';
 import { createSupabaseServer } from '../../lib/supabase.server';
 
 export type SupabaseServer = ReturnType<typeof createSupabaseServer>['supabase'];
@@ -12,15 +13,6 @@ export interface AdminSession {
 
 /** Looks exactly like a missing page, so outsiders learn nothing about the panel. */
 export const notFound = () => data(null, { status: 404 });
-
-/**
- * Changes must come from a page on this site. Together with SameSite cookies this
- * stops another site from submitting forms with the admin's session.
- */
-export function assertSameOrigin(request: Request) {
-  if (request.method === 'GET' || request.method === 'HEAD') return;
-  if (request.headers.get('Origin') !== new URL(request.url).origin) throw data('Forbidden', { status: 403 });
-}
 
 /** Who is signed in, checked against Supabase's signing keys (not just read from the cookie). */
 export async function readSession(request: Request) {
