@@ -369,9 +369,9 @@ export default function Resellers() {
           },
         });
         // Google answers 200 even when the script refuses, so the answer itself has to be read
-        const isRefused = /"status"\s*:\s*"error"/.test(await response.text());
+        const isAccepted = /"status"\s*:\s*"success"/.test(await response.text());
 
-        if (response.ok && !isRefused) {
+        if (response.ok && isAccepted) {
           localStorage.setItem('last_reseller_submit_time', Date.now().toString());
           setSubmissionModal({
             isOpen: true,
