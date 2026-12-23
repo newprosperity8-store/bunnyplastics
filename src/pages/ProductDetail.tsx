@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { data, Link } from 'react-router';
 import type { Route } from './+types/ProductDetail';
 import { ChevronDown, ChevronLeft, ChevronRight, ClipboardPlus } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { ProductPhoto } from '../components/ProductPhoto';
+import { QuantityPicker } from '../components/QuantityPicker';
+import { SwipeRow } from '../components/SwipeRow';
 import { Button } from '../components/ui/Button';
 import { COLOR_MAP } from '../constants/colors';
 import { CONTACT } from '../constants/site';
@@ -13,6 +15,7 @@ import { findPhoto, formatDimensions, photoAlt, type Product, type ProductSize }
 import { loadCatalog } from '../lib/catalog.server';
 import { QTY_TIERS } from '../lib/quote';
 import { pageMeta } from '../lib/meta';
+import { formatUnits } from '../utils/quoteEmail';
 import { NotFoundMessage, notFoundMeta } from './NotFound';
 
 /** Only sets the status, so unknown products answer with a real 404. The page reads the shared catalog. */
@@ -46,11 +49,10 @@ function ProductView({ product }: { product: Product }) {
   const [selectedColor, setSelectedColor] = useState(mainPhoto?.colors[0] ?? product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(mainPhoto?.size ?? product.sizes[0]?.label);
   const [pickedImage, setPickedImage] = useState<string | null>(null);
-  const [qty, setQty] = useState<string>(QTY_TIERS[0]);
+  const [qty, setQty] = useState<number | string>(QTY_TIERS[0]);
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
-  const [relatedScrollIdx, setRelatedScrollIdx] = useState(0);
   const { addToQuote } = useQuote();
   const { categoryName, productsIn } = useCatalog();
 
@@ -72,6 +74,24 @@ function ProductView({ product }: { product: Product }) {
       qty,
       image: matchingPhoto ?? product.mainImage
     });
+  };
+
+  const emailInquiry = () => {
+    const subject = `Inquiry regarding ${product.name}`;
+    const codeStr = code ? ` (Product Code: ${code})` : '';
+    const sizeStr = selectedSize ? `\n- Size: ${selectedSize}` : '';
+    const colorStr = selectedColor ? `\n- Color: ${selectedColor}` : '';
+    const qtyStr = `\n- Quantity: ${formatUnits(qty)}`;
+    const body = `Hi BunnyPlastics Team,\n\nI am interested in inquiring about ${product.name}${codeStr}.${colorStr}${sizeStr}${qtyStr}\n\nPlease reply with product availability, pricing, and ordering instructions.\n\nThank you!`;
+    window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  // The browser first checks that a custom quantity has a number; then the button pressed decides what happens
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const action = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+    if (action === 'email') emailInquiry();
+    else handleAddToQuote();
   };
 
   const relatedProducts = productsIn(product.category)
@@ -182,15 +202,22 @@ function ProductView({ product }: { product: Product }) {
 
           <div className="mb-10 text-slate-600 text-base md:text-lg leading-relaxed flex flex-col gap-8">
             {product.intro && <p>{product.intro}</p>}
-            {product.features.length > 0 && (
-              <div>
-                <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] mb-3">Key Features</h2>
-                <ul className="list-disc pl-6 flex flex-col gap-1.5">
-                  {product.features.map(feature => <li key={feature}>{feature}</li>)}
-                </ul>
+            {(product.features.length > 0 || product.sizes.length > 1) && (
+              <div className="border-y border-slate-200 divide-y divide-slate-200">
+                {product.features.length > 0 && (
+                  <Fold title="Key Features" defaultOpen>
+                    <ul className="list-disc pl-6 flex flex-col gap-1.5">
+                      {product.features.map(feature => <li key={feature}>{feature}</li>)}
+                    </ul>
+                  </Fold>
+                )}
+                {product.sizes.length > 1 && (
+                  <Fold title="Detailed Product Dimensions">
+                    <SizesTable sizes={product.sizes} />
+                  </Fold>
+                )}
               </div>
             )}
-            {product.sizes.length > 1 && <SizesTable sizes={product.sizes} />}
           </div>
 
           {/* Sizes */}
@@ -235,29 +262,20 @@ function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
+          <form onSubmit={handleSubmit}>
           {/* Quantity Options */}
           <div className="mb-12">
             <h2 className="text-sm font-bold text-[#1A1A1A] mb-4">Quantity</h2>
-            <div className="flex flex-wrap gap-3">
-              {QTY_TIERS.map(option => (
-                <button
-                  key={option}
-                  onClick={() => setQty(option)}
-                  aria-pressed={qty === option}
-                  className={`cursor-pointer px-5 py-2.5 rounded-full text-sm font-semibold transition-all border ${qty === option ? 'border-slate-400 bg-slate-50 text-[#1A1A1A] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
+            <QuantityPicker size="large" qty={qty} productName={product.name} onChange={setQty} />
           </div>
 
           {/* Action Row */}
           <div className="flex flex-col gap-4 mb-12">
             <div className="flex flex-col sm:flex-row gap-4">
               <Button 
+                type="submit"
+                value="quote"
                 size="lg" 
-                onClick={handleAddToQuote}
                 className="flex-1 shadow-md text-lg h-14 bg-primary hover:bg-primary/90 text-white rounded-full flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ClipboardPlus className="w-5 h-5" />
@@ -265,22 +283,16 @@ function ProductView({ product }: { product: Product }) {
               </Button>
             </div>
             <Button 
+              type="submit"
+              value="email"
               size="lg" 
               variant="outline" 
-              onClick={() => {
-                const subject = `Inquiry regarding ${product.name}`;
-                const codeStr = code ? ` (Product Code: ${code})` : '';
-                const sizeStr = selectedSize ? `\n- Size: ${selectedSize}` : '';
-                const colorStr = selectedColor ? `\n- Color: ${selectedColor}` : '';
-                const qtyStr = `\n- Quantity: ${qty}`;
-                const body = `Hi BunnyPlastics Team,\n\nI am interested in inquiring about ${product.name}${codeStr}.${colorStr}${sizeStr}${qtyStr}\n\nPlease reply with product availability, pricing, and ordering instructions.\n\nThank you!`;
-                window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-              }}
               className="w-full text-lg h-14 rounded-full border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer"
             >
               Contact Us
             </Button>
           </div>
+          </form>
         </div>
       </div>
 
@@ -294,31 +306,9 @@ function ProductView({ product }: { product: Product }) {
             </p>
           </div>
           
-          <div 
-            onScroll={(e) => {
-              const container = e.currentTarget;
-              const idx = Math.min(relatedProducts.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
-              setRelatedScrollIdx(idx);
-            }}
-            className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
-          >
+          <SwipeRow label="products" className="[--gutter:1rem] md:[--gutter:2rem] lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-5" controlsClassName="lg:hidden">
             {relatedProducts.map(related => <ProductCard key={related.id} product={related} />)}
-          </div>
-
-          {/* Mobile Swipe Indicator */}
-          <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
-            <div className="flex items-center gap-1.5">
-              {relatedProducts.map((_, idx) => (
-                <span 
-                  key={idx} 
-                  className={`transition-all rounded-full ${idx === relatedScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
-                />
-              ))}
-            </div>
-            <span className="text-xs font-semibold text-slate-400 tracking-widest flex items-center gap-1 uppercase">
-              &lt; Swipe &gt;
-            </span>
-          </div>
+          </SwipeRow>
 
           <div className="flex justify-center mt-12">
             <Link to={`/products?category=${product.category}`} className="inline-flex items-center justify-center px-8 py-3 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
@@ -332,7 +322,7 @@ function ProductView({ product }: { product: Product }) {
   );
 }
 
-function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
+function SpecRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="font-bold text-[#1A1A1A]">{label}:</dt>
@@ -341,16 +331,24 @@ function SpecRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-/** Every size in one table, folded away so it does not push the color and quantity choices down. */
+/** A heading that opens and closes the details under it. */
+function Fold({ title, defaultOpen, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
+  return (
+    <details open={defaultOpen} className="group">
+      <summary className="flex items-center justify-between gap-4 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A]">{title}</h2>
+        <ChevronDown className="w-5 h-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="pb-5">{children}</div>
+    </details>
+  );
+}
+
+/** Every size in one table. */
 function SizesTable({ sizes }: { sizes: ProductSize[] }) {
   const hasCapacity = sizes.some(s => s.capacity);
   return (
-    <details className="group border-y border-slate-200">
-      <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-lg md:text-xl font-bold text-[#1A1A1A]">
-        Product Dimensions
-        <ChevronDown className="w-5 h-5 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
-      </summary>
-      <div className="overflow-x-auto pb-4">
+      <div className="overflow-x-auto">
         <table className="w-full text-left text-sm md:text-base">
           <thead>
             <tr className="border-b border-slate-200 text-[#1A1A1A]">
@@ -372,6 +370,5 @@ function SizesTable({ sizes }: { sizes: ProductSize[] }) {
           </tbody>
         </table>
       </div>
-    </details>
   );
 }

@@ -38,6 +38,37 @@
   }
 }
 
+/*
+ * A row of cards that swipes sideways. --gutter is the page's side padding: the row runs to the screen
+ * edges, and because the gap between cards is that same size, no card is ever left cut off at rest.
+ */
+@utility swipe-row {
+  --gutter: 1.5rem;
+  display: flex;
+  gap: var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  padding-block-end: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* On iPhones a finger resting on a link or photo would lift it off the page instead of swiping */
+  -webkit-touch-callout: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  & a, & img {
+    -webkit-user-drag: none;
+  }
+}
+
 @layer utilities {
   @keyframes subtleFade {
     0% { opacity: 0; }

@@ -6,6 +6,7 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { RequestQuoteButton } from '../components/RequestQuoteButton';
 import { SearchBar } from '../components/SearchBar';
+import { SwipeRow } from '../components/SwipeRow';
 import { TypedTagline } from '../components/TypedTagline';
 import { useCatalog } from '../context/CatalogContext';
 import { findPhoto, photoAlt } from '../lib/catalog';
@@ -78,11 +79,6 @@ export default function Home() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const testimonialsRef = useRef<HTMLDivElement>(null);
   const bestsellersRef = useRef<HTMLDivElement>(null);
-
-  const [catScrollIdx, setCatScrollIdx] = useState(0);
-  const [bestsellersScrollIdx, setBestsellersScrollIdx] = useState(0);
-  const [drawersScrollIdx, setDrawersScrollIdx] = useState(0);
-  const [chairsScrollIdx, setChairsScrollIdx] = useState(0);
 
   useEffect(() => {
     const el = bestsellersRef.current;
@@ -162,9 +158,8 @@ export default function Home() {
 
   const handleTestimonialScroll = () => {
     if (!testimonialsRef.current) return;
-    const scrollPosition = testimonialsRef.current.scrollLeft;
-    const cardWidth = testimonialsRef.current.clientWidth * 0.8;
-    const newIndex = Math.round(scrollPosition / cardWidth);
+    const [first, second] = testimonialsRef.current.children as HTMLCollectionOf<HTMLElement>;
+    const newIndex = Math.round(testimonialsRef.current.scrollLeft / (second.offsetLeft - first.offsetLeft));
     if (newIndex !== activeTestimonial && newIndex >= 0 && newIndex < testimonials.length) {
       setActiveTestimonial(newIndex);
     }
@@ -224,19 +219,12 @@ export default function Home() {
               Browse by Category
             </h2>
             
-            <div 
-              onScroll={(e) => {
-                const container = e.currentTarget;
-                const idx = Math.min(shownCategories.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.45))));
-                setCatScrollIdx(idx);
-              }}
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-3 sm:gap-4 md:gap-8 w-full md:flex-wrap md:justify-center pb-4 px-1 -mx-1"
-            >
+            <SwipeRow label="categories" className="md:mx-0 md:px-0 md:gap-8 md:flex-wrap md:justify-center" controlsClassName="md:hidden">
               {shownCategories.map((cat, idx) => (
                 <Link 
                   to={`/products?category=${cat.id}`} 
                   key={idx} 
-                  className="w-[43vw] sm:w-[45vw] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)] shrink-0 snap-start snap-always bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
+                  className="w-[calc((100%-var(--gutter))/2)] md:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)] bg-transparent p-2 sm:p-4 md:p-0 border-none shadow-none flex flex-col items-center group cursor-pointer"
                 >
                   <div className="w-full aspect-square flex items-center justify-center mb-3 md:mb-6 transition-transform duration-500 group-hover:-translate-y-2">
                     {cat.src
@@ -249,22 +237,7 @@ export default function Home() {
                   </p>
                 </Link>
               ))}
-            </div>
-
-            {/* Mobile Swipe Indicator */}
-            <div className="flex flex-col items-center gap-2 mt-4 md:hidden">
-              <div className="flex items-center gap-1.5">
-                {shownCategories.map((_, idx) => (
-                  <span 
-                    key={idx} 
-                    className={`transition-all rounded-full ${idx === catScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-semibold text-slate-400 tracking-widest flex items-center gap-1 uppercase">
-                &lt; Swipe &gt;
-              </span>
-            </div>
+            </SwipeRow>
 
             {/* View All Products Button */}
             <div className="mt-10 md:mt-16 mb-8 md:mb-20 flex justify-center">
@@ -352,19 +325,12 @@ export default function Home() {
           </div>
 
           {/* Mobile Swipeable Bestseller Cards */}
-          <div 
-            onScroll={(e) => {
-              const container = e.currentTarget;
-              const idx = Math.min(bestsellers.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
-              setBestsellersScrollIdx(idx);
-            }}
-            className="flex md:hidden overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-8 pt-4 w-full items-stretch"
-          >
+          <SwipeRow label="bestsellers" tone="light" className="pt-4 md:hidden" controlsClassName="md:hidden">
             {bestsellers.map((item, idx) => (
               <Link 
                 to={`/products/${item.id}`}
                 key={idx} 
-                className="w-[80vw] sm:w-[320px] shrink-0 snap-center snap-always flex flex-col cursor-pointer group"
+                className="w-full sm:w-[calc((100%-var(--gutter))/2)] flex flex-col cursor-pointer group"
               >
                 {/* External Number */}
                 <span className="text-2xl font-logo text-white mb-3 ml-4">{String((idx % bestsellers.length) + 1).padStart(2, '0')}</span>
@@ -391,22 +357,7 @@ export default function Home() {
                 </div>
               </Link>
             ))}
-          </div>
-
-          {/* Bestsellers Mobile Swipe Indicator */}
-          <div className="flex flex-col items-center gap-2 mt-4 md:hidden">
-            <div className="flex items-center gap-1.5">
-              {bestsellers.map((_, idx) => (
-                <span 
-                  key={idx} 
-                  className={`transition-all rounded-full ${idx === bestsellersScrollIdx ? 'w-6 h-2 bg-white' : 'w-2 h-2 bg-white/40'}`}
-                />
-              ))}
-            </div>
-            <span className="text-xs font-semibold text-white/80 tracking-widest flex items-center gap-1 uppercase">
-              &lt; Swipe &gt;
-            </span>
-          </div>
+          </SwipeRow>
 
           </div>
 
@@ -551,30 +502,9 @@ export default function Home() {
           </p>
         </div>
         
-        <div 
-          onScroll={(e) => {
-            const container = e.currentTarget;
-            const idx = Math.min(moreDrawers.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
-            setDrawersScrollIdx(idx);
-          }}
-          className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
-        >
+        <SwipeRow label="drawers and cabinets" className="md:[--gutter:3rem] lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-5" controlsClassName="lg:hidden">
           {moreDrawers.map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-
-        <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
-          <div className="flex items-center gap-1.5">
-            {moreDrawers.map((_, idx) => (
-              <span 
-                key={idx} 
-                className={`transition-all rounded-full ${idx === drawersScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
-              />
-            ))}
-          </div>
-          <span className="text-xs font-semibold text-slate-400 tracking-widest flex items-center gap-1 uppercase">
-            &lt; Swipe &gt;
-          </span>
-        </div>
+        </SwipeRow>
         <div className="flex justify-center mt-8 sm:mt-12">
           <Link to="/products?category=drawers" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
             View All Drawers & Cabinets
@@ -658,32 +588,11 @@ export default function Home() {
           </p>
         </div>
         
-        <div 
-          onScroll={(e) => {
-            const container = e.currentTarget;
-            const idx = Math.min(moreChairs.length - 1, Math.max(0, Math.round(container.scrollLeft / (container.clientWidth * 0.8))));
-            setChairsScrollIdx(idx);
-          }}
-          className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-5 pb-4 snap-x snap-mandatory scrollbar-none px-2 -mx-2"
-        >
+        <SwipeRow label="chairs" className="md:[--gutter:3rem] lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-5" controlsClassName="lg:hidden">
           {moreChairs.map((product, idx) => (
             <ProductCard key={product.id} product={product} image={findPhoto(product, CHAIR_CARD_COLORS[idx])} />
           ))}
-        </div>
-
-        <div className="flex flex-col items-center gap-2 mt-4 lg:hidden">
-          <div className="flex items-center gap-1.5">
-            {moreChairs.map((_, idx) => (
-              <span 
-                key={idx} 
-                className={`transition-all rounded-full ${idx === chairsScrollIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
-              />
-            ))}
-          </div>
-          <span className="text-xs font-semibold text-slate-400 tracking-widest flex items-center gap-1 uppercase">
-            &lt; Swipe &gt;
-          </span>
-        </div>
+        </SwipeRow>
 
         <div className="flex justify-center mt-12">
           <Link to="/products?category=chairs" className="inline-flex items-center justify-center px-8 py-3 md:px-10 md:py-4 border-2 border-[#1A1A1A] rounded-full text-[#1A1A1A] font-bold text-xs md:text-sm tracking-widest uppercase hover:bg-primary hover:border-primary hover:text-white transition-colors group">
@@ -714,13 +623,13 @@ export default function Home() {
           <div 
             ref={testimonialsRef}
             onScroll={handleTestimonialScroll}
-            className="flex overflow-x-auto gap-5 md:gap-8 pb-8 snap-x snap-mandatory scrollbar-none w-full scroll-smooth"
+            className="swipe-row pb-8 md:mx-0 md:px-0 md:gap-8"
           >
             {testimonials.map((t, i) => {
               return (
               <div 
                 key={i} 
-                className="group shrink-0 w-[82vw] sm:w-100 md:w-112.5 p-6 md:p-12 rounded-3xl snap-center flex flex-col justify-between min-h-72 md:min-h-87.5 transition-colors duration-500 bg-white hover:bg-[#1A1A1A] text-[#1A1A1A] hover:text-white border border-slate-100 shadow-sm hover:shadow-xl"
+                className="group w-full sm:w-100 md:w-112.5 p-6 md:p-12 rounded-3xl flex flex-col justify-between min-h-72 md:min-h-87.5 transition-colors duration-500 bg-white hover:bg-[#1A1A1A] text-[#1A1A1A] hover:text-white border border-slate-100 shadow-sm hover:shadow-xl"
               >
                 <p className="text-lg md:text-3xl leading-snug tracking-tight mb-8 md:mb-12 transition-colors duration-500 text-[#1A1A1A] group-hover:text-white">
                   {t.text}

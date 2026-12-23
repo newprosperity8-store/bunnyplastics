@@ -95,7 +95,7 @@ export function SearchBar({ initialQuery = '', size = 'hero', autoFocus }: Searc
       </div>
 
       {showPanel && (
-        <div className={`absolute top-full mt-2 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-[#1A1A1A] z-10 ${compact ? 'inset-x-0 lg:left-auto lg:w-[26rem]' : 'inset-x-0'}`}>
+        <div className={`absolute top-full mt-2 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-[#1A1A1A] z-10 ${compact ? 'inset-x-0 xl:left-auto xl:w-[26rem]' : 'inset-x-0'}`}>
           {suggestions.length > 0 ? (
             <>
               <ul id={listId} role="listbox" aria-label="Matching products" className="max-h-[45vh] overflow-y-auto custom-scrollbar py-2">

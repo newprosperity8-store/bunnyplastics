@@ -55,51 +55,27 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     if (isMobileMenuOpen || isQuoteOpen) {
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen, isQuoteOpen]);
+
+  // At the top of the page the logo hangs below the bar; on the way down it tucks inside, clear of the page
+  const [isScrolled, setIsScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setIsScrolled(window.scrollY > 16);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   const isQuotePage = location.pathname === '/quote';
   const isWhiteBgPage = location.pathname.startsWith('/resellers') || location.pathname.startsWith('/products') || location.pathname.startsWith('/about');
 
   return (
     <div className={`min-h-screen flex flex-col relative ${isWhiteBgPage ? 'bg-white' : 'bg-background'}`}>
-      <style>{`
-        .notch {
-          position: absolute;
-          top: 0;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 140px;
-          height: 110px;
-          background-color: white;
-          border-bottom-left-radius: 70px;
-          border-bottom-right-radius: 70px;
-          z-index: -1;
-        }
-        .notch::before, .notch::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          width: 30px;
-          height: 30px;
-          background-color: transparent;
-        }
-        .notch::before {
-          left: -30px;
-          border-top-right-radius: 30px;
-          box-shadow: 15px -15px 0 0 white;
-        }
-        .notch::after {
-          right: -30px;
-          border-top-left-radius: 30px;
-          box-shadow: -15px -15px 0 0 white;
-        }
-      `}</style>
-
       {!isQuotePage && (
         <>
           <header className="sticky top-0 z-50 w-full flex flex-col">
@@ -113,38 +89,42 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 </Link>
               </span>
             </div>
-            <div className="w-full bg-white h-20 relative flex items-center justify-between px-6 md:px-12 xl:px-24">
-              
-              {/* The Notch Background */}
-              <div className="notch hidden md:block"></div>
+            {/* Equal side columns keep the logo in the exact middle, and nothing can run into it */}
+            <div className={`w-full bg-white h-20 relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center md:gap-4 px-4 md:px-12 xl:px-24 transition-shadow ${isScrolled ? 'shadow-[0_10px_24px_-18px_rgb(0_0_0/0.35)]' : ''}`}>
+              <button
+                className="justify-self-start min-h-11 min-w-11 flex items-center justify-center md:justify-start gap-3 text-foreground hover:text-primary transition-colors cursor-pointer"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label="Open Menu"
+              >
+                <Menu className="w-6 h-6 md:w-7 md:h-7" strokeWidth={2.5} />
+                <span className="hidden md:block text-sm font-bold tracking-widest uppercase">Menu</span>
+              </button>
 
-              {/* Universal Left Navigation (Hamburger Menu) */}
-              <div className="flex-1 flex justify-start items-center">
-                <button 
-                  className="min-h-11 min-w-11 flex items-center gap-3 text-foreground hover:text-primary transition-colors group cursor-pointer"
-                  onClick={() => setIsMobileMenuOpen(true)}
-                  aria-label="Open Menu"
+              {/* Phones keep the logo inside the bar. From md up it hangs on a white curve until the page scrolls. */}
+              <div className="relative h-20 w-16 md:w-28">
+                <svg
+                  viewBox="-56 0 112 28"
+                  aria-hidden
+                  className={`hidden md:block absolute top-full left-0 -mt-px w-28 h-7 fill-white origin-top pointer-events-none transition-[scale] ${isScrolled ? 'scale-y-0' : ''}`}
                 >
-                  <Menu className="w-6 h-6 md:w-7 md:h-7" strokeWidth={2.5} />
-                  <span className="hidden md:block text-sm font-bold tracking-widest uppercase mt-1">Menu</span>
-                </button>
-              </div>
-
-              {/* Logo inside the notch */}
-              <div className="shrink-0 flex flex-col justify-center items-center absolute left-1/2 -translate-x-1/2 top-0 h-27.5 w-35 pointer-events-auto z-10 pt-2 pb-4">
-                <Link to="/" className="w-full h-full flex items-center justify-center">
-                  <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="h-full w-auto max-w-full object-contain mix-blend-multiply rounded-full" />
+                  <path d="M-56 0A16 16 0 0 1-43.2 6.4A54 54 0 0 0 43.2 6.4A16 16 0 0 1 56 0Z" />
+                </svg>
+                <Link
+                  to="/"
+                  className={`absolute top-2 inset-x-0 mx-auto size-16 md:size-23 rounded-full overflow-hidden transition-[translate,scale] ${isScrolled ? 'md:-translate-y-3.5 md:scale-[0.696]' : ''}`}
+                >
+                  <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="w-full h-full object-cover" />
                 </Link>
               </div>
 
               {/* Universal Right Navigation (Quote) */}
-              <div className="flex flex-1 items-center justify-end gap-2 md:gap-6 xl:gap-8">
-                <div className="hidden lg:block w-56 xl:w-72">
+              <div className="flex min-w-0 items-center justify-end md:gap-4 xl:gap-8">
+                <div className="hidden xl:block flex-1 min-w-0 max-w-72">
                   <SearchBar size="compact" />
                 </div>
                 <button
                   onClick={() => setSearchOpenOn(location.key)}
-                  className="lg:hidden min-h-11 min-w-11 grid place-items-center text-foreground hover:text-primary transition-colors cursor-pointer"
+                  className="xl:hidden min-h-11 min-w-11 grid place-items-center text-foreground hover:text-primary transition-colors cursor-pointer"
                   aria-label="Search products"
                   aria-expanded={isSearchOpen}
                 >
@@ -152,10 +132,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 </button>
                 <button 
                   onClick={() => setIsQuoteOpen(true)} 
-                  className="relative p-2 text-foreground hover:text-primary transition-colors cursor-pointer group flex items-center gap-3"
+                  className="min-h-11 min-w-11 shrink-0 flex items-center justify-center gap-3 text-foreground hover:text-primary transition-colors cursor-pointer"
                   aria-label="Open quote list"
                 >
-                  <span className="hidden md:block text-sm font-bold tracking-widest uppercase mt-1">Quote</span>
+                  <span className="hidden md:block text-sm font-bold tracking-widest uppercase">Quote</span>
                   <div className="relative">
                     <ClipboardList className="w-6 h-6 md:w-7 md:h-7" />
                     {quoteCount > 0 && (
@@ -171,7 +151,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
           {/* Search sheet for phones and tablets: slides down over the header */}
           <div
-            className={`lg:hidden fixed inset-0 bg-black/50 z-90 transition-opacity ${isSearchOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`xl:hidden fixed inset-0 bg-black/50 z-90 transition-opacity ${isSearchOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             onClick={() => setSearchOpenOn(null)}
           />
           <div
@@ -179,7 +159,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             aria-label="Search products"
             aria-hidden={!isSearchOpen}
             inert={!isSearchOpen}
-            className={`lg:hidden fixed top-0 inset-x-0 z-100 bg-white shadow-2xl rounded-b-[2rem] px-5 pt-6 pb-7 transition-transform duration-500 ${isSearchOpen ? 'translate-y-0' : '-translate-y-full'}`}
+            className={`xl:hidden fixed top-0 inset-x-0 z-100 bg-white shadow-2xl rounded-b-[2rem] px-5 pt-6 pb-7 transition-transform duration-500 ${isSearchOpen ? 'translate-y-0' : '-translate-y-full'}`}
           >
             <div className="max-w-xl mx-auto flex items-center gap-3">
               <div className="flex-1">
@@ -337,9 +317,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   <img src="/images/icons/facebook_icon.webp" alt="" className="w-6 h-6 object-contain" />
                   Facebook Messenger
                 </a>
-                <a href={CONTACT.instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
+                <a href={CONTACT.instagram.href} aria-label={`Instagram ${CONTACT.instagram.label}`} target="_blank" rel="noopener noreferrer" className="py-1 flex items-center gap-2.5 hover:text-white transition-colors">
                   <InstagramIcon />
-                  Instagram {CONTACT.instagram.label}
+                  {CONTACT.instagram.label}
                 </a>
                 <a href={CONTACT.mobile.href} className="py-1 hover:text-white transition-colors">Mobile: {CONTACT.mobile.label}</a>
                 <a href={CONTACT.landline.href} className="py-1 hover:text-white transition-colors">Landline: {CONTACT.landline.label}</a>

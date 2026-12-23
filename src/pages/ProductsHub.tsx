@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Route } from './+types/ProductsHub';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { CategoryTabs } from '../components/CategoryTabs';
 import { ProductGridCard } from '../components/ProductGridCard';
 import { SearchBar } from '../components/SearchBar';
 import { COLOR_MAP } from '../constants/colors';
@@ -66,16 +67,17 @@ export default function ProductsHub() {
         className="relative w-full min-h-[50vh] md:min-h-[60vh] flex flex-col items-center justify-center pt-20 -mt-20"
       >
         <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner2-portrait.webp" />
+          <source media="(max-aspect-ratio: 1/1)" srcSet="/images/banners/banner2-portrait.webp?v=2" />
           <img
-            src="/images/banners/banner2.webp"
-            srcSet="/images/banners/banner2-1280.webp 1280w, /images/banners/banner2.webp 1920w"
+            src="/images/banners/banner2.webp?v=2"
+            srcSet="/images/banners/banner2-1280.webp?v=2 1280w, /images/banners/banner2.webp?v=2 1920w, /images/banners/banner2-2846.webp?v=2 2846w"
             sizes="100vw"
             alt=""
             fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover"
           />
         </picture>
+        <div className="absolute inset-0 bg-black/40 pointer-events-none"></div>
         {/* Above the category bar, so search results are not covered by it */}
         <div className="flex flex-col items-center relative z-45 w-full text-center mt-10">
           <div aria-hidden className="text-[4.5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] font-logo text-white tracking-wide -mb-4 md:-mb-10 relative z-0">BUNNY</div>
@@ -87,26 +89,11 @@ export default function ProductsHub() {
       </section>
 
       {/* Top Categories Navigation */}
-      <div className="w-full border-b border-slate-200 pt-6 pb-0 overflow-x-auto scrollbar-none relative z-40 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-start md:justify-center gap-6 md:gap-12 overflow-x-auto scrollbar-none pb-2 px-2">
-            {tabs.map((cat) => {
-              const isActive = !query && (category?.id ?? 'all') === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => { setSearchParams(cat.id === 'all' ? {} : { category: cat.id }, { preventScrollReset: true }); setSelectedColor('All Colors'); }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`shrink-0 flex flex-col items-center justify-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${isActive ? 'border-[#1A1A1A] text-[#1A1A1A]' : 'border-transparent text-slate-400 hover:text-[#1A1A1A]'}`}
-                >
-                  <CategoryIcon id={cat.id} className="w-8 h-8 md:w-9 md:h-9" />
-                  <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-center whitespace-nowrap">{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <CategoryTabs
+        tabs={tabs}
+        activeId={query ? null : category?.id ?? 'all'}
+        onSelect={(id) => { setSearchParams(id === 'all' ? {} : { category: id }, { preventScrollReset: true }); setSelectedColor('All Colors'); }}
+      />
 
 
 

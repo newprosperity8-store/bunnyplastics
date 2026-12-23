@@ -7,18 +7,19 @@ import {
   getMunicipalitiesByProvince, 
   getBarangaysByMunicipality 
 } from '@aivangogh/ph-address';
+import { SwipeRow } from '../components/SwipeRow';
 import { Select } from '../components/ui/Select';
 import { pageMeta } from '../lib/meta';
 
 
 interface PartnerReason {
-  /** Bunny illustration; only the top row has one. */
-  icon?: string;
+  /** Bunny illustration. */
+  icon: string;
   title: string;
   text: string;
 }
 
-/** The points under "Why Partner With Us?": three with illustrations on top, two centered beneath them. */
+/** The points under "Why Partner With Us?": three on top, two centered beneath them. */
 const PARTNER_REASONS: PartnerReason[] = [
   {
     icon: '/images/icons/quality.webp',
@@ -36,10 +37,12 @@ const PARTNER_REASONS: PartnerReason[] = [
     text: 'Benefit from competitive margins, marketing materials, and a dedicated support team designed to help scale your retail business.',
   },
   {
+    icon: '/images/icons/supplier.webp',
     title: 'Isang Supplier, Kumpleto Na',
     text: 'Cabinets, drawers, tables, chairs, storage boxes, at marami pa. Lahat ng pambahay na hanap ng customers mo, nandito na.',
   },
   {
+    icon: '/images/icons/support.webp',
     title: 'Libreng Business Support',
     text: 'May free marketing, sales, at merchandising support ka, mula sa ready-to-post product photos hanggang sa pagpili ng tamang stock at display.',
   },
@@ -53,7 +56,6 @@ export const meta = () => pageMeta({
 
 export default function Resellers() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [partnerCardIdx, setPartnerCardIdx] = useState(0);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     firstName: '',
@@ -424,42 +426,22 @@ export default function Resellers() {
               </p>
             </div>
 
-            <div
-              onScroll={(e) => {
-                const container = e.currentTarget;
-                const step = (container.scrollWidth - container.clientWidth) / (PARTNER_REASONS.length - 1);
-                setPartnerCardIdx(step > 0 ? Math.round(container.scrollLeft / step) : 0);
-              }}
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-2 -mx-2 md:grid md:grid-cols-6 md:gap-x-16 md:gap-y-14 w-full mb-10 md:mb-20"
+            <SwipeRow
+              label="reasons"
+              className="w-[calc(100%+var(--gutter)*2)] md:w-full md:mx-0 md:px-0 md:grid md:grid-cols-6 md:gap-x-16 md:gap-y-14 md:mb-20"
+              controlsClassName="mb-16 md:hidden"
             >
               {/* On md+ each card spans 2 of 6 columns; the second row starts at column 2 so its two cards sit centered between the three above */}
               {PARTNER_REASONS.map((reason, idx) => (
-                <div key={reason.title} className={`w-[82vw] md:w-auto shrink-0 snap-center snap-always bg-transparent p-4 md:p-0 flex flex-col items-center text-center group md:col-span-2 ${idx === 3 ? 'md:col-start-2' : ''}`}>
-                  {reason.icon && (
-                    <div className="flex items-center justify-center mb-6">
-                      <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
-                    </div>
-                  )}
+                <div key={reason.title} className={`w-full md:w-auto bg-transparent p-4 md:p-0 flex flex-col items-center text-center group md:col-span-2 ${idx === 3 ? 'md:col-start-2' : ''}`}>
+                  <div className="flex items-center justify-center mb-6">
+                    <img src={reason.icon} alt="" loading="lazy" className="w-20 h-20 md:w-24 md:h-24 object-contain drop-shadow-sm transition-transform duration-700 group-hover:scale-105" />
+                  </div>
                   <h4 className="text-xl font-bold text-[#1A1A1A] mb-4">{reason.title}</h4>
                   <p className="text-slate-600 leading-relaxed text-sm md:text-base">{reason.text}</p>
                 </div>
               ))}
-            </div>
-
-            {/* Mobile Swipe Indicator */}
-            <div className="flex flex-col items-center gap-2 mb-16 md:hidden">
-              <div className="flex items-center gap-1.5">
-                {PARTNER_REASONS.map((reason, idx) => (
-                  <span
-                    key={reason.title}
-                    className={`transition-all rounded-full ${idx === partnerCardIdx ? 'w-6 h-2 bg-[#1A1A1A]' : 'w-2 h-2 bg-slate-300'}`}
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-semibold text-slate-400 tracking-widest flex items-center gap-1 uppercase">
-                &lt; Swipe &gt;
-              </span>
-            </div>
+            </SwipeRow>
 
             <div className="bg-[#1A1A1A] rounded-[2.5rem] w-full relative mt-32 md:mt-48 overflow-hidden md:overflow-visible">
               {/* Desktop-Only Bursting Images on the Right */}
