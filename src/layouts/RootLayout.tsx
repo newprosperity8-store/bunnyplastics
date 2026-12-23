@@ -62,15 +62,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     };
   }, [isMobileMenuOpen, isQuoteOpen]);
 
-  // At the top of the page the logo hangs below the bar; on the way down it tucks inside, clear of the page
-  const [isScrolled, setIsScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setIsScrolled(window.scrollY > 16);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-
   const isQuotePage = location.pathname === '/quote';
   const isWhiteBgPage = location.pathname.startsWith('/resellers') || location.pathname.startsWith('/products') || location.pathname.startsWith('/about');
 
@@ -90,7 +81,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               </span>
             </div>
             {/* Equal side columns keep the logo in the exact middle, and nothing can run into it */}
-            <div className={`w-full bg-white h-20 relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center md:gap-4 px-4 md:px-12 xl:px-24 transition-shadow ${isScrolled ? 'shadow-[0_10px_24px_-18px_rgb(0_0_0/0.35)]' : ''}`}>
+            <div className="w-full bg-white h-20 relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center md:gap-4 px-4 md:px-12 xl:px-24">
               <button
                 className="justify-self-start min-h-11 min-w-11 flex items-center justify-center md:justify-start gap-3 text-foreground hover:text-primary transition-colors cursor-pointer"
                 onClick={() => setIsMobileMenuOpen(true)}
@@ -100,18 +91,18 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 <span className="hidden md:block text-sm font-bold tracking-widest uppercase">Menu</span>
               </button>
 
-              {/* Phones keep the logo inside the bar. From md up it hangs on a white curve until the page scrolls. */}
+              {/* Phones keep the logo inside the bar. From md up it hangs on a white curve. */}
               <div className="relative h-20 w-16 md:w-28">
                 <svg
                   viewBox="-56 0 112 28"
                   aria-hidden
-                  className={`hidden md:block absolute top-full left-0 -mt-px w-28 h-7 fill-white origin-top pointer-events-none transition-[scale] ${isScrolled ? 'scale-y-0' : ''}`}
+                  className="hidden md:block absolute top-full left-0 -mt-px w-28 h-7 fill-white pointer-events-none"
                 >
                   <path d="M-56 0A16 16 0 0 1-43.2 6.4A54 54 0 0 0 43.2 6.4A16 16 0 0 1 56 0Z" />
                 </svg>
                 <Link
                   to="/"
-                  className={`absolute top-2 inset-x-0 mx-auto size-16 md:size-23 rounded-full overflow-hidden transition-[translate,scale] ${isScrolled ? 'md:-translate-y-3.5 md:scale-[0.696]' : ''}`}
+                  className="absolute top-2 inset-x-0 mx-auto size-16 md:size-23 rounded-full overflow-hidden"
                 >
                   <img src="/images/brand/bunnylogo.webp" alt="BunnyPlastics Logo" className="w-full h-full object-cover" />
                 </Link>
