@@ -17,7 +17,7 @@ import { loadCatalog } from '../lib/catalog.server';
 import { QTY_TIERS } from '../lib/quote';
 import { pageMeta } from '../lib/meta';
 import { breadcrumbs, productDetails } from '../lib/schema';
-import { formatUnits } from '../utils/quoteEmail';
+import { formatUnits, GREETING } from '../utils/quoteEmail';
 import { NotFoundMessage, notFoundMeta } from './NotFound';
 
 /** Only sets the status, so unknown products answer with a real 404. The page reads the shared catalog. */
@@ -96,7 +96,7 @@ function ProductView({ product }: { product: Product }) {
     const sizeStr = selectedSize ? `\n- Size: ${selectedSize}` : '';
     const colorStr = selectedColor ? `\n- Color: ${selectedColor}` : '';
     const qtyStr = `\n- Quantity: ${formatUnits(qty)}`;
-    const body = `Hi BunnyPlastics Team,\n\nI am interested in inquiring about ${product.name}${codeStr}.${colorStr}${sizeStr}${qtyStr}\n\nPlease reply with product availability, pricing, and ordering instructions.\n\nThank you!`;
+    const body = `${GREETING}\n\nI am interested in inquiring about ${product.name}${codeStr}.${colorStr}${sizeStr}${qtyStr}\n\nPlease reply with product availability, pricing, and ordering instructions.\n\nThank you!`;
     window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
