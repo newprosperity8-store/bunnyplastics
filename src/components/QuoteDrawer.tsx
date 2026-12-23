@@ -1,9 +1,9 @@
-import { X, ClipboardList, Send, Mail, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { X, ClipboardList, Send, Mail, CheckCircle2, Copy, ShieldCheck } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuote } from '../context/QuoteContext';
 import { Button } from './ui/Button';
-import { formatUnits, generateMailtoUrl, generateGmailWebUrl, RECIPIENT_EMAIL, type QuoteCustomerDetails } from '../utils/quoteEmail';
+import { formatUnits, generateGmailWebUrl, generateMessengerText, generateMessengerUrl, type QuoteCustomerDetails } from '../utils/quoteEmail';
 import { ProductPhoto } from './ProductPhoto';
 import { QuantityPicker } from './QuantityPicker';
 
@@ -17,24 +17,36 @@ const FIELDS: { key: keyof QuoteCustomerDetails; label: string; placeholder: str
   { key: 'notes', label: 'Additional Notes (Optional)', placeholder: 'e.g. Inquiring for wholesale volume discount', autoComplete: 'off', required: false },
 ];
 
+/** The note appears under the buttons, so bring it into view as soon as it is there. */
+const showNote = (note: HTMLElement | null) => note?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+
 export function QuoteDrawer() {
   const { items, isQuoteOpen, setIsQuoteOpen, removeFromQuote, updateQuantity, quoteCount } = useQuote();
   const navigate = useNavigate();
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [details, setDetails] = useState<QuoteCustomerDetails>(EMPTY_DETAILS);
-  const [sentStatus, setSentStatus] = useState(false);
+  const [sentVia, setSentVia] = useState<'gmail' | 'messenger' | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
   const fieldId = useId();
 
-  // The browser checks the required fields first; the button pressed decides how the email is opened
+  const copyMessage = () => {
+    setIsCopied(false);
+    navigator.clipboard?.writeText(generateMessengerText(items, details)).then(() => setIsCopied(true), () => {});
+  };
+
+  // The browser checks the required fields first; the button pressed decides where the request opens
   const handleSend = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const via = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
-    if (via === 'gmail') {
-      window.open(generateGmailWebUrl(items, details), '_blank', 'noopener,noreferrer');
+    if (via === 'messenger') {
+      // Messenger does not fill in the message on every device, so it is also ready to paste
+      copyMessage();
+      window.open(generateMessengerUrl(items, details), '_blank', 'noopener,noreferrer');
+      setSentVia('messenger');
     } else {
-      window.location.href = generateMailtoUrl(items, details);
+      window.open(generateGmailWebUrl(items, details), '_blank', 'noopener,noreferrer');
+      setSentVia('gmail');
     }
-    setSentStatus(true);
   };
 
   return (
@@ -74,7 +86,7 @@ export function QuoteDrawer() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-6 flex flex-col gap-6">
           {items.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-500 gap-4">
               <ClipboardList className="w-16 h-16 opacity-20" />
@@ -143,29 +155,32 @@ export function QuoteDrawer() {
       {/* Quote Request Modal */}
       {showQuoteModal && (
         <div className="fixed inset-0 bg-black/60 z-110 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative animate-subtle-fade flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-labelledby={`${fieldId}-title`} className="bg-white rounded-3xl max-w-lg w-full shadow-2xl relative animate-subtle-fade flex flex-col max-h-[90dvh] overflow-hidden">
             <button 
               onClick={() => setShowQuoteModal(false)}
               aria-label="Close quote request"
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              className="absolute top-4 right-4 text-slate-400 hover:text-primary transition-colors p-2 cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
 
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <Mail className="w-6 h-6" />
+            {/* The title stays in place; only the form below it scrolls */}
+            <div className="flex items-center gap-3 shrink-0 pl-6 pr-14 md:pl-8 py-5 border-b border-slate-100">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Send className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-[#1A1A1A]">Send Quote Request</h3>
-                <p className="text-xs text-slate-500">Will be sent directly to {RECIPIENT_EMAIL}</p>
+                <h3 id={`${fieldId}-title`} className="text-lg sm:text-xl font-bold text-[#1A1A1A]">Send Quote Request</h3>
+                <p className="text-xs text-slate-500">By Gmail or Facebook Messenger</p>
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col gap-2 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [&::-webkit-scrollbar-track]:my-5 px-6 md:px-8 py-6 flex flex-col gap-5">
+
+            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col gap-2 text-xs shrink-0">
               <div className="flex items-center justify-between font-bold text-slate-700 pb-1 border-b border-slate-200">
                 <span>Selected Items ({quoteCount}):</span>
-                <span className="text-primary font-semibold">Ready for Email</span>
+                <span className="text-primary font-semibold">Ready to Send</span>
               </div>
               <ul className="max-h-32 overflow-y-auto divide-y divide-slate-100">
                 {items.map((item) => (
@@ -211,7 +226,7 @@ export function QuoteDrawer() {
                 <button
                   type="submit"
                   value="gmail"
-                  className="w-full py-3.5 px-6 bg-primary text-white font-bold rounded-full text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                  className="w-full py-3.5 px-3 bg-primary text-white font-bold rounded-full text-xs min-[400px]:text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
                 >
                   <Mail className="w-4 h-4" />
                   Open & Send in Gmail
@@ -219,21 +234,34 @@ export function QuoteDrawer() {
 
                 <button
                   type="submit"
-                  value="mail-app"
-                  className="w-full py-3 px-6 bg-slate-100 text-slate-800 font-bold rounded-full text-sm uppercase tracking-wider hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  value="messenger"
+                  className="w-full py-3 px-3 bg-slate-100 text-slate-800 font-bold rounded-full text-xs min-[400px]:text-sm uppercase tracking-wide min-[400px]:tracking-wider hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
-                  Send via Default Email App
+                  <img src="/images/icons/facebook_icon.webp" alt="" width={96} height={96} className="w-5 h-5 object-contain" />
+                  Contact us on Facebook
                 </button>
               </div>
             </form>
 
-            {sentStatus && (
-              <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs font-semibold">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Quote template prepared! Check your email client to send.</span>
-              </div>
-            )}
+            <div role="status" className="shrink-0 empty:hidden">
+              {sentVia && (
+                <div key={sentVia} ref={showNote} className="scroll-mb-6 flex items-start gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs font-semibold">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  {sentVia === 'gmail' ? (
+                    <span>Gmail opened in a new tab with your request. Press Send there to finish.</span>
+                  ) : (
+                    <div className="flex flex-col items-start gap-1">
+                      <span>Messenger opened in a new tab. If your message is not there or not complete, copy it here and paste it in the chat.</span>
+                      <button type="button" onClick={copyMessage} className="py-2 inline-flex items-center gap-1.5 font-bold underline cursor-pointer">
+                        <Copy className="w-3.5 h-3.5" />
+                        {isCopied ? 'Message copied' : 'Copy message'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            </div>
           </div>
         </div>
       )}

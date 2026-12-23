@@ -54,7 +54,7 @@ export function Select({ options, value, onChange, placeholder = 'Select an opti
 
       {isOpen && !disabled && (
         <div className="absolute z-50 w-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-subtle-fade">
-          <ul className="max-h-60 overflow-y-auto py-2 custom-scrollbar">
+          <ul className="max-h-60 overflow-y-auto overscroll-contain py-2">
             {options.length === 0 ? (
               <li className="px-4 py-3 text-sm text-slate-500 text-center">No options available</li>
             ) : (
