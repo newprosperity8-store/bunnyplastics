@@ -15,6 +15,7 @@ export default [
   ]),
   route('sitemap.xml', 'routes/sitemap.ts'),
   route('share/:file', 'routes/share-image.ts'),
+  route('reseller-pass', 'routes/reseller-pass.ts'),
 
   // Admin panel at a secret address. Anyone not signed in as the admin gets the public 404.
   route(readAdminPath(), admin('AdminRoot.tsx'), [

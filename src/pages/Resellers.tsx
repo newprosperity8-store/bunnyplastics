@@ -179,7 +179,7 @@ export default function Resellers() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
-      if (selectedFile.type && !ALLOWED_MIME_TYPES.includes(selectedFile.type.toLowerCase())) {
+      if (!ALLOWED_MIME_TYPES.includes(selectedFile.type.toLowerCase())) {
         setError(`"${selectedFile.name}" is an unsupported file type. Please upload a PDF, PNG, or JPEG file.`);
         e.target.value = '';
         return;
@@ -314,8 +314,7 @@ export default function Resellers() {
 
       try {
         const files: Record<string, { data: string; mimeType: string; name: string }> = {};
-        const payload = {
-          apiKey: "BunnyPlastics_App_2026_SecureKey",
+        const details = {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
@@ -327,8 +326,7 @@ export default function Resellers() {
           city: cities.find(c => c.psgcCode === formData.cityCode)?.name || '',
           barangay: barangays.find(b => b.psgcCode === formData.barangayCode)?.name || '',
           storeAddress: formData.storeAddress,
-          zipCode: formData.zipCode,
-          files
+          zipCode: formData.zipCode
         };
 
         if (formData.mayorsPermit) {
@@ -347,15 +345,33 @@ export default function Resellers() {
           message: 'Uploading application to BunnyPlastics network...'
         });
 
+        // Our server checks the details and signs them. The Google script accepts nothing without that pass.
+        const passResponse = await fetch('/reseller-pass', {
+          method: 'POST',
+          body: JSON.stringify(details),
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const { pass, error: refusal } = await passResponse.json() as { pass?: string; error?: string };
+        if (!pass) {
+          setSubmissionModal({
+            isOpen: true,
+            status: 'error',
+            message: refusal ?? 'There was an error submitting your application. Please try again.'
+          });
+          return;
+        }
+
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ pass, files }),
           headers: {
             'Content-Type': 'text/plain;charset=utf-8',
           },
         });
-        
-        if (response.ok) {
+        // Google answers 200 even when the script refuses, so the answer itself has to be read
+        const isAccepted = /"status"\s*:\s*"success"/.test(await response.text());
+
+        if (response.ok && isAccepted) {
           localStorage.setItem('last_reseller_submit_time', Date.now().toString());
           setSubmissionModal({
             isOpen: true,
